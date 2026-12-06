@@ -121,7 +121,7 @@ cesserait de le développer. Le dépôt quitte donc Deno pour Node.js, sur le
 modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend pas :
 `src/` n’utilise aucune API de runtime.
 
-- **Implémenté, à valider en revue** : branche `build/node-toolchain`.
+- **Implémenté, à valider en revue** : [PR nº 92](https://github.com/orthotypography/orthotypography/pull/92).
   `package.json` et `jsr.json` remplacent `deno.json` ; tests sur `node:test`,
   types vérifiés par TypeScript (`erasableSyntaxOnly`, `src/` sans types
   Node.js), formatage par dprint au style de Deno, lint par oxlint avec les
