@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import { RULES } from "../src/catalogue/rules.ts";
 import { checkExclusions } from "../src/rules/authoring/mark-spacing.ts";
 import type { RuleDefinition } from "../src/model.ts";
@@ -13,7 +14,7 @@ const colonBefore = RULES.find(({ id }) =>
   id === "punctuation.colon.nbsp-before"
 ) as RuleDefinition;
 
-Deno.test("exclusions must match the exceptions of the catalogue entry", () => {
+test("exclusions must match the exceptions of the catalogue entry", () => {
   const skip = { skip: () => false };
   const exclusions = Object.fromEntries(
     colonBefore.exceptions.map(({ id }) => [id, skip]),
@@ -49,7 +50,7 @@ Deno.test("exclusions must match the exceptions of the catalogue entry", () => {
   }, semicolonBefore);
 });
 
-Deno.test("a classification named by an exclusion must be a dependency", () => {
+test("a classification named by an exclusion must be a dependency", () => {
   const exclusions = Object.fromEntries(
     colonBefore.exceptions.map(({ id }) => [id, { skip: () => false }]),
   );
@@ -68,7 +69,7 @@ Deno.test("a classification named by an exclusion must be a dependency", () => {
   );
 });
 
-Deno.test("high punctuation at the start of the text keeps its spacing", () => {
+test("high punctuation at the start of the text keeps its spacing", () => {
   covers("punctuation.colon.nbsp-before", ["start-of-text"]);
   covers("punctuation.semicolon.nnbsp-before", ["start-of-text"]);
   covers("punctuation.question.nnbsp-before", ["start-of-text"]);
@@ -104,7 +105,7 @@ Deno.test("high punctuation at the start of the text keeps its spacing", () => {
   ]);
 });
 
-Deno.test("technical syntax keeps the spacing before colons and exclamation marks", () => {
+test("technical syntax keeps the spacing before colons and exclamation marks", () => {
   covers("punctuation.colon.nbsp-before", ["technical-syntax"]);
   covers("punctuation.exclamation.nnbsp-before", ["technical-syntax"]);
   assertMarkSpacingCases("punctuation.colon.nbsp-before", [
@@ -126,7 +127,7 @@ Deno.test("technical syntax keeps the spacing before colons and exclamation mark
   ]);
 });
 
-Deno.test("an adjacent mark of higher rank governs the spacing between them", () => {
+test("an adjacent mark of higher rank governs the spacing between them", () => {
   covers("punctuation.colon.nbsp-before", ["adjacent-punctuation"]);
   covers("punctuation.semicolon.nnbsp-before", ["adjacent-punctuation"]);
   assertMarkSpacingCases("punctuation.colon.nbsp-before", [

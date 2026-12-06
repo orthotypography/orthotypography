@@ -1619,7 +1619,7 @@ export function runPipeline(
     ) {
       if (
         ledgerValue(ledgers[sourceIndex]) !==
-          reconstructed[sourceIndex].join("")
+        reconstructed[sourceIndex].join("")
       ) {
         throw new OrthotypographyError(
           "INTERNAL_INVARIANT",

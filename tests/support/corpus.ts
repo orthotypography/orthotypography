@@ -1,3 +1,4 @@
+import { readFile, writeFile } from "node:fs/promises";
 import { runPipeline } from "../../src/mod.ts";
 import type { PipelineResult, RuleMode, TextSegment } from "../../src/model.ts";
 import { COMPOSITIONS } from "./invariants.ts";
@@ -66,7 +67,7 @@ function compact(result: PipelineResult, mode: Mode): unknown {
 export async function readCorpus(): Promise<Map<string, string>> {
   const paragraphs = new Map<string, string>();
   for (const file of CORPUS_FILES) {
-    const text = await Deno.readTextFile(new URL(file, corpusDirectory));
+    const text = await readFile(new URL(file, corpusDirectory), "utf8");
     text.split(/\n{2,}/u).map((paragraph) => paragraph.trim())
       .filter((paragraph) => paragraph.length > 0)
       .forEach((paragraph, index) => {
@@ -126,18 +127,20 @@ export function formatSnapshots(snapshots: Record<string, unknown>): string {
     json.replace(
       /"\\u0000((?:[^"\\]|\\.)*)"/gu,
       (_match, encoded: string) => JSON.parse(`"${encoded}"`),
-    ).replace(/[\u00a0\u202f]/gu, (space) =>
-      `\\u${space.codePointAt(0)?.toString(16).padStart(4, "0")}`)
+    ).replace(
+      /[\u00a0\u202f]/gu,
+      (space) => `\\u${space.codePointAt(0)?.toString(16).padStart(4, "0")}`,
+    )
   }\n`;
 }
 
 /** Reads the committed snapshots. */
 export async function readSnapshots(): Promise<Record<string, unknown>> {
-  return JSON.parse(await Deno.readTextFile(snapshotUrl));
+  return JSON.parse(await readFile(snapshotUrl, "utf8"));
 }
 
 if (import.meta.main) {
   const snapshots = computeSnapshots(await readCorpus());
-  await Deno.writeTextFile(snapshotUrl, formatSnapshots(snapshots));
+  await writeFile(snapshotUrl, formatSnapshots(snapshots));
   console.log(`Wrote ${Object.keys(snapshots).length} corpus snapshots.`);
 }

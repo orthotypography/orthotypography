@@ -29,33 +29,29 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
       - uses: actions/setup-node@v6
         with:
-          node-version: 22.14.0
+          node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      # The development tools at the versions of package-lock.json.
+      - run: npm ci --ignore-scripts
       - name: Resolve release metadata
         id: release
         run: >-
-          deno run --allow-read --allow-env --allow-write
-          scripts/release_metadata.ts
+          node scripts/release_metadata.ts
           "${{ github.event.release.tag_name || inputs.tag }}"
-      - run: deno task check
-      - run: deno task test
-      - run: deno task publish:check
-      - run: deno task npm:check
+      - run: npm run check
+      - run: npm test
+      - run: npm run jsr:check
+      - run: npm run npm:check
       - name: Resolve registry state
         id: registry
-        run: >-
-          deno run --allow-net=jsr.io,registry.npmjs.org
-          --allow-read --allow-env --allow-write
-          scripts/release_registry.ts
+        run: node scripts/release_registry.ts
       - name: Publish to JSR
         if: steps.registry.outputs.jsr_exists != 'true'
-        run: deno publish --check=all
+        # Authenticated by the workflow's OIDC token, with provenance.
+        run: node scripts/jsr.ts publish
       - name: Install trusted-publishing npm client
         if: steps.registry.outputs.npm_exists != 'true'
         run: npm install --global npm@11.5.1
@@ -67,6 +63,4 @@ jobs:
           --access public
           --provenance
       - name: Verify complete release
-        run: >-
-          deno run --allow-net=jsr.io,registry.npmjs.org
-          --allow-read scripts/release_registry.ts --require-all
+        run: node scripts/release_registry.ts --require-all

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   EXECUTABLE_RULES,
@@ -22,7 +23,7 @@ function review(nodes: readonly TextNodeInput[]) {
 
 const marks = [[";", nnbsp], ["?", nnbsp], ["!", nnbsp], [":", nbsp]] as const;
 
-Deno.test("a correct space before the sign in another node is left alone", () => {
+test("a correct space before the sign in another node is left alone", () => {
   for (const [mark, space] of marks) {
     for (
       const nodes of [
@@ -31,10 +32,10 @@ Deno.test("a correct space before the sign in another node is left alone", () =>
           { id: "b", value: space },
           { id: "c", value: `${mark} suite` },
         ],
-        [{ id: "a", value: `mot${space}` }, {
-          id: "c",
-          value: `${mark} suite`,
-        }],
+        [
+          { id: "a", value: `mot${space}` },
+          { id: "c", value: `${mark} suite` },
+        ],
         [
           { id: "a", value: "mot" },
           { id: "b", value: space, protected: true },
@@ -49,14 +50,14 @@ Deno.test("a correct space before the sign in another node is left alone", () =>
   }
 });
 
-Deno.test("a correct space after the sign in another node is left alone", () => {
+test("a correct space after the sign in another node is left alone", () => {
   for (const [mark, space] of marks) {
     for (
       const nodes of [
-        [{ id: "a", value: `mot${space}${mark}` }, {
-          id: "c",
-          value: " suite",
-        }],
+        [
+          { id: "a", value: `mot${space}${mark}` },
+          { id: "c", value: " suite" },
+        ],
         [
           { id: "a", value: `mot${space}${mark}` },
           { id: "b", value: " " },
@@ -71,7 +72,7 @@ Deno.test("a correct space after the sign in another node is left alone", () => 
   }
 });
 
-Deno.test("a wrong space split across nodes is still corrected", () => {
+test("a wrong space split across nodes is still corrected", () => {
   // An ordinary space in its own node before `;` is replaced by U+202F.
   const ordinary = review([
     { id: "a", value: "mot" },
@@ -108,7 +109,7 @@ function nodesOf(values: readonly string[]): TextNodeInput[] {
   return values.map((value, index) => ({ id: `n${index}`, value }));
 }
 
-Deno.test("a correct guillemet space in another node is left alone", () => {
+test("a correct guillemet space in another node is left alone", () => {
   for (
     const values of [
       ["«", nbsp, "oui", nbsp, "»"],
@@ -136,7 +137,7 @@ Deno.test("a correct guillemet space in another node is left alone", () => {
   }
 });
 
-Deno.test("wrong guillemet spacing split across nodes is set in the guillemet's node", () => {
+test("wrong guillemet spacing split across nodes is set in the guillemet's node", () => {
   const fix = (values: readonly string[]) =>
     runTextNodePipeline(nodesOf(values), [FRENCH_GUILLEMETS_SPACING_RULE], {
       locale: "fr-FR",
@@ -175,7 +176,7 @@ Deno.test("wrong guillemet spacing split across nodes is set in the guillemet's 
   assert.equal(blocked.value, `« oui${nbsp}»`);
 });
 
-Deno.test("corrected text split at any position proposes nothing", () => {
+test("corrected text split at any position proposes nothing", () => {
   const rules = [...EXECUTABLE_RULES.values()];
   const fix = { locale: "fr-FR", mode: "fix" } as const;
   for (

@@ -14,34 +14,44 @@ exceptions, and tests whenever applicable.
 
 ## Development
 
-The project uses Deno 2 as its canonical development environment. Deno is not
-required to consume the published packages: source code must remain portable to
-the supported JavaScript runtimes and browsers unless a runtime-specific entry
-point explicitly states otherwise.
+The project is developed with [Node.js](https://nodejs.org/) 24, or 22.18 at
+least, which runs the TypeScript sources, tests, and scripts directly. Node.js is
+not required to consume the published packages: source code must remain
+portable to the supported JavaScript runtimes and browsers unless a
+runtime-specific entry point explicitly states otherwise. `src/` is type-checked
+without Node.js types (`tsconfig.build.json`) so that it cannot depend on a
+runtime API. Because Node.js strips types rather than compiling them, write only
+erasable TypeScript syntax (no enums, namespaces, or constructor parameter
+properties) and import relative modules with their `.ts` extension; TypeScript's
+`erasableSyntaxOnly` option enforces this.
 
-The tasks are defined in [`deno.json`](deno.json):
+The scripts are defined in [`package.json`](package.json):
 
 ```sh
-deno task check          # formatting, lint, type checks, API documentation, and coverage matrix
-deno task matrix         # regenerate the coverage matrix table
-deno task test           # test suite
-deno task publish:check  # JSR dry run
-deno task npm:check      # npm build, smoke test, and pack dry run
-deno task bench          # pipeline timing on repeated corpus text
+npm ci                   # install the development tools
+npm run check            # formatting, lint, type checks, API documentation, and coverage matrix
+npm run format           # format the code with dprint
+npm run matrix           # regenerate the coverage matrix table
+npm test                 # test suite (node:test)
+npm run jsr:check        # JSR dry run
+npm run npm:check        # npm build, smoke test, and pack dry run
+npm run bench            # pipeline timing on repeated corpus text
 ```
 
-Run `check` and `test` for every source change. Run `publish:check` and
-`npm:check` as well when a change affects the public API, dependencies, or
-packaging. The formatter configuration does not include Markdown, so format
-changed Markdown files explicitly, for example with `deno fmt CONTRIBUTING.md`.
+Formatting is done by dprint with Deno's style, linting by oxlint with the rules
+of `deno lint`'s recommended set, and type checking by TypeScript. Run `check`
+and `test` for every source change. Run `jsr:check` and `npm:check` as well when
+a change affects the public API, dependencies, or packaging. The formatter
+configuration does not include Markdown, so check changed Markdown files
+explicitly.
 
-`deno task test` includes generic pipeline invariants
+`npm test` includes generic pipeline invariants
 (`tests/invariants_test.ts`) and corpus snapshots (`tests/corpus_test.ts`). A
-behavior change that alters the corpus output requires `deno task corpus:update`
+behavior change that alters the corpus output requires `npm run corpus:update`
 and a review of the resulting diff in `tests/fixtures/corpus/snapshots.json`. An
 invariant violation found in existing code is reported in an issue and listed in
 `KNOWN_VIOLATIONS` (`tests/support/invariants.ts`) until it is fixed. For
-changes that may affect performance, compare `deno task bench` with the baseline
+changes that may affect performance, compare `npm run bench` with the baseline
 in [`docs/performances-v0.1.md`](docs/performances-v0.1.md) on the same machine.
 
 Tests declare the rules and catalogue exceptions they cover with
@@ -49,10 +59,10 @@ Tests declare the rules and catalogue exceptions they cover with
 literal arguments. `tests/coverage_test.ts` fails when an executable rule, or
 one of its exceptions that the core can test, has no covering test. The table of
 the coverage matrix is generated from these declarations, the catalogue, the
-preset, and `docs/data/matrice-in-2002.json`: run `deno task matrix` after a
-change to any of them, since `deno task check` fails on a stale table.
+preset, and `docs/data/matrice-in-2002.json`: run `npm run matrix` after a
+change to any of them, since `npm run check` fails on a stale table.
 
-`deno task currency:update` refreshes the ISO 4217 currency data from its
+`npm run currency:update -- --write` refreshes the ISO 4217 currency data from its
 official source; submit the regenerated data in a dedicated change.
 
 ## Pull requests

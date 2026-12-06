@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CurrencyRegistryProvenance } from "../src/registry/currency-types.ts";
 import {
@@ -11,8 +13,8 @@ import {
 
 const fixtureUrl = new URL("./fixtures/iso4217-list-one.xml", import.meta.url);
 
-Deno.test("SIX List One parser preserves provenance and special values", async () => {
-  const parsed = parseIso4217ListOneXml(await Deno.readTextFile(fixtureUrl));
+test("SIX List One parser preserves provenance and special values", async () => {
+  const parsed = parseIso4217ListOneXml(await readFile(fixtureUrl, "utf8"));
   assert.equal(parsed.publishedAt, "2026-08-30");
   assert.equal(parsed.entries.length, 4);
   assert.deepEqual(parsed.entitiesWithoutCurrency, [
@@ -24,8 +26,8 @@ Deno.test("SIX List One parser preserves provenance and special values", async (
   assert.equal(currencies.find(({ code }) => code === "XAU")?.minorUnit, null);
 });
 
-Deno.test("SIX List One parser rejects partial and conflicting identities", async () => {
-  const fixture = await Deno.readTextFile(fixtureUrl);
+test("SIX List One parser rejects partial and conflicting identities", async () => {
+  const fixture = await readFile(fixtureUrl, "utf8");
   assert.throws(
     () => parseIso4217ListOneXml(fixture.replace("<CcyNbr>978</CcyNbr>", "")),
     /Missing CcyNbr/u,
@@ -39,9 +41,9 @@ Deno.test("SIX List One parser rejects partial and conflicting identities", asyn
   );
 });
 
-Deno.test("currency generator reports and renders deterministic updates", async () => {
+test("currency generator reports and renders deterministic updates", async () => {
   const currencies = collapseIso4217Currencies(
-    parseIso4217ListOneXml(await Deno.readTextFile(fixtureUrl)).entries,
+    parseIso4217ListOneXml(await readFile(fixtureUrl, "utf8")).entries,
   );
   const before = currencies.filter(({ code }) => code !== "XAU");
   const difference = compareCurrencies(before, currencies);

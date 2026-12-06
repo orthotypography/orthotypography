@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   compilePipeline,
@@ -35,7 +36,7 @@ function errorOf(action: () => unknown): Record<string, unknown> {
   throw new Error("expected an error");
 }
 
-Deno.test("a required annotation kind needs a provider in the composition", () => {
+test("a required annotation kind needs a provider in the composition", () => {
   const missing = errorOf(() => compilePipeline([ELLIPSIS_GLYPH_RULE]));
   assert.equal(missing.code, "MISSING_ANNOTATION_PROVIDER");
   assert.deepEqual(missing.details, {
@@ -65,7 +66,7 @@ Deno.test("a required annotation kind needs a provider in the composition", () =
   assert.deepEqual(external.details, { ruleId: "x-test.read", kind: "x-test" });
 });
 
-Deno.test("annotation providers are unique and belong to the classify phase", () => {
+test("annotation providers are unique and belong to the classify phase", () => {
   const late = testRule("x-test.late", () => ({}), { provides: ["x-test"] });
   assertCode(() => compilePipeline([late]), "INVALID_RULE");
 
@@ -93,7 +94,7 @@ Deno.test("annotation providers are unique and belong to the classify phase", ()
   assertCode(() => compilePipeline([self]), "DEPENDENCY_CYCLE");
 });
 
-Deno.test("providers run before the rules that require their kinds", () => {
+test("providers run before the rules that require their kinds", () => {
   assert.deepEqual(
     compilePipeline([
       ELLIPSIS_INITIAL_SPACE_AFTER_RULE,
@@ -119,7 +120,7 @@ Deno.test("providers run before the rules that require their kinds", () => {
   );
 });
 
-Deno.test("rules may only return and read the kinds they declare", () => {
+test("rules may only return and read the kinds they declare", () => {
   const undeclared = testRule(
     "x-test.undeclared",
     () => ({ annotations: [{ kind: "x-other", start: 0, end: 1 }] }),
@@ -144,7 +145,7 @@ Deno.test("rules may only return and read the kinds they declare", () => {
   assert.deepEqual(read.details, { ruleId: "x-test.reader", kind: "numeric" });
 });
 
-Deno.test("ellipsis annotations follow the glyph correction", () => {
+test("ellipsis annotations follow the glyph correction", () => {
   covers("classify.ellipsis-candidates");
   const seen: Annotation[][] = [];
   const observer = testRule("x-test.observe-ellipsis", (run) => {
@@ -164,7 +165,7 @@ Deno.test("ellipsis annotations follow the glyph correction", () => {
   }]]);
 });
 
-Deno.test("the initial spacing rule reads the classified source text", () => {
+test("the initial spacing rule reads the classified source text", () => {
   // In the source, `…Bon!Oui/non` is one token with a slash: the initial
   // ellipsis is not certain, although high-punctuation spacing then splits the
   // token. The rule used to classify after that spacing.
@@ -184,7 +185,7 @@ Deno.test("the initial spacing rule reads the classified source text", () => {
   assert.equal(runPipeline("…Bon!Oui", rules, fix).value, "… Bon ! Oui");
 });
 
-Deno.test("the character after an ellipsis stops at protected text", () => {
+test("the character after an ellipsis stops at protected text", () => {
   // A surrogate pair split by a protected node is not read as one letter.
   const split = runTextNodePipeline(
     [
@@ -208,7 +209,7 @@ Deno.test("the character after an ellipsis stops at protected text", () => {
   assert.deepEqual(guarded.changes, []);
 });
 
-Deno.test("the Imprimerie nationale preset provides the ellipsis classification", () => {
+test("the Imprimerie nationale preset provides the ellipsis classification", () => {
   assert.ok(
     IMPRIMERIE_NATIONALE_RULES.some(({ id }) =>
       id === "classify.ellipsis-candidates"
@@ -222,7 +223,7 @@ Deno.test("the Imprimerie nationale preset provides the ellipsis classification"
   assert.equal(result.value, "… Suite et fin…");
 });
 
-Deno.test("the catalogue declares consistent annotation kinds", () => {
+test("the catalogue declares consistent annotation kinds", () => {
   assert.deepEqual(validateCatalogue(SOURCES, RULES, PRESETS), []);
   const numeric = RULES.find(({ id }) => id === "classify.numeric-constructs");
   const glyph = RULES.find(({ id }) => id === "punctuation.ellipsis.glyph");

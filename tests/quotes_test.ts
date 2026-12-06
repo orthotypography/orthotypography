@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FRENCH_GUILLEMETS_SPACING_RULE,
@@ -7,7 +8,7 @@ import {
 import { assertCode } from "./support/errors.ts";
 import { covers } from "./support/coverage.ts";
 
-Deno.test("paired French guillemets receive inner no-break spaces", () => {
+test("paired French guillemets receive inner no-break spaces", () => {
   covers("quotes.french.nbsp-inner");
   for (const input of ["«texte»", "« texte »", "«\u202ftexte\u202f»"]) {
     const result = runPipeline(input, [FRENCH_GUILLEMETS_SPACING_RULE], {
@@ -17,7 +18,7 @@ Deno.test("paired French guillemets receive inner no-break spaces", () => {
   }
 });
 
-Deno.test("nested French guillemets are paired", () => {
+test("nested French guillemets are paired", () => {
   const result = runPipeline(
     "«Il dit «oui».»",
     [FRENCH_GUILLEMETS_SPACING_RULE],
@@ -27,7 +28,7 @@ Deno.test("nested French guillemets are paired", () => {
   assert.equal(result.value, "«\u00a0Il dit «\u00a0oui\u00a0».\u00a0»");
 });
 
-Deno.test("guillemet pairing crosses numeric protection segments", () => {
+test("guillemet pairing crosses numeric protection segments", () => {
   const result = runPipeline(
     "«Version 1.2.3»",
     IMPRIMERIE_NATIONALE_RULES,
@@ -38,7 +39,7 @@ Deno.test("guillemet pairing crosses numeric protection segments", () => {
   assert.ok(result.segments.some(({ protected: value }) => value));
 });
 
-Deno.test("unpaired, empty, straight, and protected quotes are preserved", () => {
+test("unpaired, empty, straight, and protected quotes are preserved", () => {
   covers("quotes.french.nbsp-inner", [
     "unpaired-guillemet",
     "protected-content",
@@ -58,7 +59,7 @@ Deno.test("unpaired, empty, straight, and protected quotes are preserved", () =>
   assert.equal(protectedResult.value, "«code»");
 });
 
-Deno.test("French guillemet spacing supports lint mode", () => {
+test("French guillemet spacing supports lint mode", () => {
   const input = "«texte»";
   const result = runPipeline(input, [FRENCH_GUILLEMETS_SPACING_RULE], {
     locale: "fr-FR",
@@ -69,7 +70,7 @@ Deno.test("French guillemet spacing supports lint mode", () => {
   assert.equal(result.diagnostics.length, 2);
 });
 
-Deno.test("lint diagnostics keep source coordinates across text segments", () => {
+test("lint diagnostics keep source coordinates across text segments", () => {
   const result = runPipeline(
     [
       { id: "opening", value: "«Version " },
@@ -111,7 +112,7 @@ Deno.test("lint diagnostics keep source coordinates across text segments", () =>
   );
 });
 
-Deno.test("lint coordinates survive classifier-created fragments", () => {
+test("lint coordinates survive classifier-created fragments", () => {
   const source = "«Version 1.2.3»";
   const result = runPipeline(
     [{ id: "paragraph", value: source }],
@@ -136,7 +137,7 @@ Deno.test("lint coordinates survive classifier-created fragments", () => {
   );
 });
 
-Deno.test("French guillemet spacing is locale-aware and idempotent", () => {
+test("French guillemet spacing is locale-aware and idempotent", () => {
   assertCode(() =>
     runPipeline("«text»", [FRENCH_GUILLEMETS_SPACING_RULE], {
       locale: "en-US",
@@ -156,7 +157,7 @@ Deno.test("French guillemet spacing is locale-aware and idempotent", () => {
   assert.deepEqual(second.diagnostics, []);
 });
 
-Deno.test("guillemet spacing stays in the guillemet's node", () => {
+test("guillemet spacing stays in the guillemet's node", () => {
   const fix = (values: readonly string[]) =>
     runPipeline(
       values.map((value, index) => ({ id: `n${index}`, value })),
@@ -179,7 +180,7 @@ Deno.test("guillemet spacing stays in the guillemet's node", () => {
   assert.deepEqual(fix(["«", "Non"]), ["«", "Non"]);
 });
 
-Deno.test("guillemet diagnostics are reported in text order", () => {
+test("guillemet diagnostics are reported in text order", () => {
   const result = runPipeline(
     "«a «b» c»",
     [FRENCH_GUILLEMETS_SPACING_RULE],

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   IMPRIMERIE_NATIONALE_RULES,
@@ -54,7 +55,7 @@ function withoutHints(result: PipelineResult): unknown {
   );
 }
 
-Deno.test("review mode applies every rule and reports default modes as hints", () => {
+test("review mode applies every rule and reports default modes as hints", () => {
   const rules: RuntimeRule[] = [bang, quote];
   const review = runPipeline("texte", rules, {
     locale: "fr-FR",
@@ -97,7 +98,7 @@ Deno.test("review mode applies every rule and reports default modes as hints", (
   assert.equal(byDefault.value, "texte!");
 });
 
-Deno.test("a group is suggested only when all its proposals are", () => {
+test("a group is suggested only when all its proposals are", () => {
   const lintTwice = { ...twice, defaultMode: "lint" as const };
   const result = runPipeline("texte", [bang, lintTwice], {
     locale: "fr-FR",
@@ -112,7 +113,7 @@ Deno.test("a group is suggested only when all its proposals are", () => {
   );
 });
 
-Deno.test("built-in rules keep their hints in review mode", () => {
+test("built-in rules keep their hints in review mode", () => {
   const input = "Il paie 25€ ; merci.";
   const review = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
@@ -129,7 +130,7 @@ Deno.test("built-in rules keep their hints in review mode", () => {
   assert.equal(review.value, "Il paie 25 € ; merci.");
 });
 
-Deno.test("dismissed proposals are reported but not applied", () => {
+test("dismissed proposals are reported but not applied", () => {
   const rules: RuntimeRule[] = [bang, quote, twice];
   const first = runPipeline("texte", rules, {
     locale: "fr-FR",
@@ -175,7 +176,7 @@ Deno.test("dismissed proposals are reported but not applied", () => {
   assert.deepEqual(second.groups.map(({ diagnostics }) => diagnostics), [[1]]);
 });
 
-Deno.test("dismissal matches the rule, the segment, and the source range", () => {
+test("dismissal matches the rule, the segment, and the source range", () => {
   const nodes = [
     { id: "a", value: "un" },
     { id: "b", value: "deux" },
@@ -212,7 +213,7 @@ Deno.test("dismissal matches the rule, the segment, and the source range", () =>
   );
 });
 
-Deno.test("dismissal applies in every mode and rejects incomplete entries", () => {
+test("dismissal applies in every mode and rejects incomplete entries", () => {
   const dismissed = [{
     ruleId: "x-test.bang",
     segmentIndex: 0,
@@ -246,7 +247,7 @@ Deno.test("dismissal applies in every mode and rejects incomplete entries", () =
     }), "INVALID_DISMISSED_PROPOSAL");
 });
 
-Deno.test("dismissed proposals are still validated", () => {
+test("dismissed proposals are still validated", () => {
   const overlapping = testRule("x-test.overlap", () => ({
     diagnostics: [
       {

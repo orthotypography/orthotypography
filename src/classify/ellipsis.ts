@@ -50,7 +50,11 @@ class CandidateIndex {
   #symbols?: Int32Array;
   #firstNonWhitespace?: number;
 
-  constructor(readonly value: string) {}
+  readonly value: string;
+
+  constructor(value: string) {
+    this.value = value;
+  }
 
   /** Whether only whitespace precedes `start`. */
   prefixIsWhitespace(start: number): boolean {

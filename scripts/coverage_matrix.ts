@@ -6,6 +6,7 @@
  * Usage: deno run --allow-read --allow-write=docs scripts/coverage_matrix.ts
  *        deno run --allow-read scripts/coverage_matrix.ts --check
  */
+import { readFile, writeFile } from "node:fs/promises";
 import { PRESETS } from "../src/catalogue/presets.ts";
 import { RULES } from "../src/catalogue/rules.ts";
 import { EXECUTABLE_RULES } from "../src/rules/presets.ts";
@@ -147,20 +148,20 @@ if (import.meta.main) {
   const root = new URL("../", import.meta.url);
   const documentUrl = new URL("docs/matrice-couverture-in-2002-v0.1.md", root);
   const data = JSON.parse(
-    await Deno.readTextFile(new URL("docs/data/matrice-in-2002.json", root)),
+    await readFile(new URL("docs/data/matrice-in-2002.json", root), "utf8"),
   ) as MatrixData;
   const lines = renderMatrix(data, await readCoverage(root));
-  const current = await Deno.readTextFile(documentUrl);
+  const current = await readFile(documentUrl, "utf8");
   const generated = replaceTable(current, lines);
-  if (Deno.args.includes("--check")) {
+  if (process.argv.slice(2).includes("--check")) {
     if (generated !== current) {
       console.error(
-        "The coverage matrix is out of date; run deno task matrix.",
+        "The coverage matrix is out of date; run npm run matrix.",
       );
-      Deno.exit(1);
+      process.exit(1);
     }
   } else if (generated !== current) {
-    await Deno.writeTextFile(documentUrl, generated);
+    await writeFile(documentUrl, generated);
     console.log("Updated docs/matrice-couverture-in-2002-v0.1.md");
   }
 }

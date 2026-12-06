@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   IMPRIMERIE_NATIONALE_PUNCTUATION_RULES,
@@ -10,7 +11,7 @@ import {
 import { assertCode } from "./support/errors.ts";
 import { covers } from "./support/coverage.ts";
 
-Deno.test("missing spaces after commas are inserted in prose", () => {
+test("missing spaces after commas are inserted in prose", () => {
   covers("punctuation.comma.space-after");
   const result = runPipeline(
     "Bonjour,monde; puis,« citation »; enfin,(une précision).",
@@ -25,7 +26,7 @@ Deno.test("missing spaces after commas are inserted in prose", () => {
   assert.equal(result.diagnostics.length, 3);
 });
 
-Deno.test("comma spacing preserves valid whitespace and adjacent punctuation", () => {
+test("comma spacing preserves valid whitespace and adjacent punctuation", () => {
   covers("punctuation.comma.space-after", [
     "end-of-text",
     "adjacent-punctuation",
@@ -39,7 +40,7 @@ Deno.test("comma spacing preserves valid whitespace and adjacent punctuation", (
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("comma spacing preserves numeric and technical constructions", () => {
+test("comma spacing preserves numeric and technical constructions", () => {
   covers("punctuation.comma.space-after", [
     "decimal-separator",
     "technical-syntax",
@@ -56,7 +57,7 @@ Deno.test("comma spacing preserves numeric and technical constructions", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("comma spacing does not cross protected segments", () => {
+test("comma spacing does not cross protected segments", () => {
   covers("punctuation.comma.space-after", ["protected-content"]);
   const source = [
     { id: "plain", value: "Bonjour," },
@@ -71,7 +72,7 @@ Deno.test("comma spacing does not cross protected segments", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("comma spacing supports lint mode in source UTF-16 coordinates", () => {
+test("comma spacing supports lint mode in source UTF-16 coordinates", () => {
   const input = "🚀 1.2.3 Bonjour,monde";
   const result = runPipeline(
     input,
@@ -94,7 +95,7 @@ Deno.test("comma spacing supports lint mode in source UTF-16 coordinates", () =>
   );
 });
 
-Deno.test("comma spacing emits a guarded cross-segment insertion", () => {
+test("comma spacing emits a guarded cross-segment insertion", () => {
   const result = runTextNodePipeline(
     [
       { id: "left", value: "🚀 Bonjour," },
@@ -121,7 +122,7 @@ Deno.test("comma spacing emits a guarded cross-segment insertion", () => {
   }]);
 });
 
-Deno.test("cross-segment comma spacing preserves decimals and URIs", () => {
+test("cross-segment comma spacing preserves decimals and URIs", () => {
   for (
     const nodes of [
       [{ id: "left", value: "1," }, { id: "right", value: "5" }],
@@ -142,7 +143,7 @@ Deno.test("cross-segment comma spacing preserves decimals and URIs", () => {
   }
 });
 
-Deno.test("the Imprimerie nationale comma rule is idempotent", () => {
+test("the Imprimerie nationale comma rule is idempotent", () => {
   const first = runPipeline("Bonjour,monde.", IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
   });
@@ -155,7 +156,7 @@ Deno.test("the Imprimerie nationale comma rule is idempotent", () => {
   assert.deepEqual(second.diagnostics, []);
 });
 
-Deno.test("the comma spacing rule is scoped to metropolitan French", () => {
+test("the comma spacing rule is scoped to metropolitan French", () => {
   assertCode(() =>
     runPipeline("Bonjour,monde.", [SPACE_AFTER_COMMA_RULE], {
       locale: "fr-CA",

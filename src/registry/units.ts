@@ -242,7 +242,11 @@ function decodeSuperscript(value: string): number | null {
 class UnitExpressionParser {
   #index = 0;
 
-  constructor(private readonly source: string) {}
+  private readonly source: string;
+
+  constructor(source: string) {
+    this.source = source;
+  }
 
   parse(): UnitExpressionNode | null {
     this.#skipWhitespace();

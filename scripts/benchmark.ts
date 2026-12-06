@@ -14,6 +14,7 @@
  * external rules then stress the change ledger alone, and a last row measures
  * `applyTextChanges` with one change every six characters.
  */
+import { readFile } from "node:fs/promises";
 import {
   applyTextChanges,
   DIGIT_GROUPING_RULE,
@@ -35,14 +36,14 @@ import type {
 const corpusFiles = ["prose.txt", "technique.txt", "nombres.txt"];
 const corpusDirectory = new URL("../tests/fixtures/corpus/", import.meta.url);
 
-const sizes = Deno.args.includes("--quick")
+const sizes = process.argv.slice(2).includes("--quick")
   ? [25_000]
-  : Deno.args.includes("--full")
+  : process.argv.slice(2).includes("--full")
   ? [25_000, 125_000, 500_000]
   : [25_000, 125_000];
 
 const corpus = (await Promise.all(
-  corpusFiles.map((file) => Deno.readTextFile(new URL(file, corpusDirectory))),
+  corpusFiles.map((file) => readFile(new URL(file, corpusDirectory), "utf8")),
 )).join("\n");
 
 function textOfSize(size: number): string {
@@ -155,7 +156,7 @@ const ledgerInputs: Readonly<Record<string, (size: number) => Input>> = {
   "edits refining one changed piece": (size) => "a".repeat(size),
 };
 
-if (Deno.args.includes("--scaling")) {
+if (process.argv.slice(2).includes("--scaling")) {
   const scalingSizes = [31_250, 62_500, 125_000];
   console.log(
     `| Input | Mode | ${
@@ -220,7 +221,7 @@ if (Deno.args.includes("--scaling")) {
       Math.sqrt(applyTimes[2] / Math.max(applyTimes[0], 0.01)).toFixed(1)
     } |`,
   );
-  Deno.exit(0);
+  process.exit(0);
 }
 
 console.log("| Input | Characters | Mode | Median time |");

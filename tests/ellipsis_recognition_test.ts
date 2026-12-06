@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classifyEllipsisCandidates } from "../src/classify/ellipsis.ts";
 import {
@@ -17,7 +18,7 @@ const recognitionRules = [
   ELLIPSIS_RECOGNITION_RULE,
 ] as const;
 
-Deno.test("ellipsis classification distinguishes supported functions", () => {
+test("ellipsis classification distinguishes supported functions", () => {
   const vectors = [
     ["Il hésite...", "...", "final", true],
     ["Il hésite…", "…", "final", true],
@@ -38,7 +39,7 @@ Deno.test("ellipsis classification distinguishes supported functions", () => {
   }
 });
 
-Deno.test("ellipsis classification rejects excluded forms and technical syntax", () => {
+test("ellipsis classification rejects excluded forms and technical syntax", () => {
   for (
     const input of [
       "etc...",
@@ -65,7 +66,7 @@ Deno.test("ellipsis classification rejects excluded forms and technical syntax",
   }
 });
 
-Deno.test("recognition diagnoses only certain ASCII ellipses", () => {
+test("recognition diagnoses only certain ASCII ellipses", () => {
   const input =
     "Il hésite... Puis ... encore. mot ... mot. Alors ... Quoi ?... Déjà…";
   const result = runPipeline(input, recognitionRules, {
@@ -84,7 +85,7 @@ Deno.test("recognition diagnoses only certain ASCII ellipses", () => {
   );
 });
 
-Deno.test("recognition crosses unprotected segments with UTF-16 coordinates", () => {
+test("recognition crosses unprotected segments with UTF-16 coordinates", () => {
   const input = [
     { id: "lead", value: "🚀 hésite." },
     { id: "middle", value: "." },
@@ -130,7 +131,7 @@ Deno.test("recognition crosses unprotected segments with UTF-16 coordinates", ()
   );
 });
 
-Deno.test("recognition finds an initial ellipsis split across segments", () => {
+test("recognition finds an initial ellipsis split across segments", () => {
   const input = [
     { id: "first", value: ".." },
     { id: "second", value: ". Suite." },
@@ -158,7 +159,7 @@ Deno.test("recognition finds an initial ellipsis split across segments", () => {
   );
 });
 
-Deno.test("recognition does not cross protected boundaries", () => {
+test("recognition does not cross protected boundaries", () => {
   const inputs = [
     [
       { id: "left", value: "Il hésite." },
@@ -183,7 +184,7 @@ Deno.test("recognition does not cross protected boundaries", () => {
   }
 });
 
-Deno.test("recognition remains non-mutating in lint mode", () => {
+test("recognition remains non-mutating in lint mode", () => {
   const input = "Il hésite... puis répond; ... Suite.";
   const result = runPipeline(input, recognitionRules, {
     locale: "fr-FR",
@@ -197,7 +198,7 @@ Deno.test("recognition remains non-mutating in lint mode", () => {
   );
 });
 
-Deno.test("recognition export aliases the glyph rule without a second diagnostic", () => {
+test("recognition export aliases the glyph rule without a second diagnostic", () => {
   assert.strictEqual(ELLIPSIS_RECOGNITION_RULE, ELLIPSIS_GLYPH_RULE);
   assertCode(
     () => compilePipeline([ELLIPSIS_RECOGNITION_RULE, ELLIPSIS_GLYPH_RULE]),
@@ -211,7 +212,7 @@ Deno.test("recognition export aliases the glyph rule without a second diagnostic
   assert.equal(result.diagnostics.length, 1);
 });
 
-Deno.test("recognition remains outside the executable preset", () => {
+test("recognition remains outside the executable preset", () => {
   const input = "Il hésite...";
   const result = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",

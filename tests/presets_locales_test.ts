@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as core from "../src/mod.ts";
 import { assertCode } from "./support/errors.ts";
@@ -27,7 +28,7 @@ const documentaryRules: Readonly<Record<string, readonly string[]>> = {
   "fr-CA/oqlf": [],
 };
 
-Deno.test("every catalogue preset compiles to its executable rules", () => {
+test("every catalogue preset compiles to its executable rules", () => {
   assert.deepEqual(
     PRESETS.map(({ id }) => id).sort(),
     Object.keys(documentaryRules).sort(),
@@ -52,7 +53,7 @@ Deno.test("every catalogue preset compiles to its executable rules", () => {
   }
 });
 
-Deno.test("the registry holds every exported executable rule", () => {
+test("the registry holds every exported executable rule", () => {
   const exported = new Set<string>();
   for (const value of Object.values(core)) {
     for (const item of Array.isArray(value) ? value : [value]) {
@@ -66,7 +67,7 @@ Deno.test("the registry holds every exported executable rule", () => {
   for (const id of EXECUTABLE_RULES.keys()) assert.ok(catalogued.has(id), id);
 });
 
-Deno.test("the Imprimerie nationale export is the compiled preset", () => {
+test("the Imprimerie nationale export is the compiled preset", () => {
   assert.deepEqual(
     IMPRIMERIE_NATIONALE_RULES.map(({ id, defaultMode }) => [id, defaultMode]),
     compilePreset("fr-FR/imprimerie-nationale-2002").map((
@@ -75,7 +76,7 @@ Deno.test("the Imprimerie nationale export is the compiled preset", () => {
   );
 });
 
-Deno.test("preset modes drive the default mode and review hints", () => {
+test("preset modes drive the default mode and review hints", () => {
   // The Quebec preset reports the space before ; ? ! instead of fixing it.
   const quebec = compilePreset("fr-CA/oqlf");
   const input = "Oui; non? oui!";
@@ -113,7 +114,7 @@ Deno.test("preset modes drive the default mode and review hints", () => {
   );
 });
 
-Deno.test("compiling rejects unknown presets and foreign overrides", () => {
+test("compiling rejects unknown presets and foreign overrides", () => {
   assertCode(() => compilePreset("fr-BE/unknown"), "UNKNOWN_PRESET");
   assertCode(() =>
     compilePreset("fr-CA/oqlf", {
@@ -121,7 +122,7 @@ Deno.test("compiling rejects unknown presets and foreign overrides", () => {
     }), "INVALID_PRESET_OVERRIDE");
 });
 
-Deno.test("manual-review behaves as lint at run time", () => {
+test("manual-review behaves as lint at run time", () => {
   const bang = testRule("x-test.bang", (run) =>
     run.text.endsWith("!") ? {} : {
       edits: [{
@@ -143,7 +144,7 @@ Deno.test("manual-review behaves as lint at run time", () => {
   assert.equal(review.diagnostics[0].suggested, "review");
 });
 
-Deno.test("locales are canonicalized and matched without fallback", () => {
+test("locales are canonicalized and matched without fallback", () => {
   const input = "Bonjour , monde : 25%.";
   const expected = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
@@ -171,7 +172,7 @@ Deno.test("locales are canonicalized and matched without fallback", () => {
   assert.equal(runPipeline(input, [], { locale: "en-US" }).value, input);
 });
 
-Deno.test("rules that do not support the locale are reported", () => {
+test("rules that do not support the locale are reported", () => {
   // The Imprimerie nationale space-after rules are scoped to fr-FR.
   const support = ruleLocaleSupport(IMPRIMERIE_NATIONALE_RULES, "fr-ca");
   assert.equal(support.locale, "fr-CA");
@@ -196,10 +197,12 @@ Deno.test("rules that do not support the locale are reported", () => {
   assert.deepEqual(unsupported.supported, []);
 });
 
-Deno.test("catalogue locales are canonical", () => {
+test("catalogue locales are canonical", () => {
   assert.deepEqual(validateCatalogue(SOURCES, RULES, PRESETS), []);
-  const issues = validateCatalogue(SOURCES, [
-    { ...RULES[0], locales: ["fr-fr"] },
-  ], []);
+  const issues = validateCatalogue(
+    SOURCES,
+    [{ ...RULES[0], locales: ["fr-fr"] }],
+    [],
+  );
   assert.ok(issues.some(({ message }) => message.includes("fr-fr")));
 });

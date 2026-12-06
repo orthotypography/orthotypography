@@ -4,15 +4,15 @@ Source-backed orthotypographic primitives and named editorial presets for the
 JavaScript ecosystem, including browsers and server runtimes.
 
 The `0.2.0-alpha.1` release is a public preview. Its API and rule catalogue may
-change during the alpha series. The canonical TypeScript package is distributed
-through JSR; an equivalent ESM package is generated from the same sources for
-npm.
+change during the alpha series. The package is published on npm, as ECMAScript
+modules with their declarations, and on JSR, as its TypeScript source; both are
+built from the same sources.
 
 ## Installation
 
 ```sh
+npm install @orthotypography/core@0.2.0-alpha.1
 deno add jsr:@orthotypography/core@0.2.0-alpha.1
-npm install @orthotypography/core
 ```
 
 ## Current status
@@ -133,14 +133,18 @@ preset activation.
 
 ## Development
 
+The repository is developed with Node.js 24, or 22.18 at least; see
+[`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
 ```sh
-deno task check
-deno task test
-deno task publish:check
-deno task npm:check
-deno task bench
-deno task corpus:update
-deno task currency:update
+npm ci
+npm run check
+npm test
+npm run jsr:check
+npm run npm:check
+npm run bench
+npm run corpus:update
+npm run currency:update
 ```
 
 ## License

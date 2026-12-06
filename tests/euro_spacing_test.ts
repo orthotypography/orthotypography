@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   EURO_SPACING_RULE,
@@ -8,7 +9,7 @@ import {
 import { assertCode } from "./support/errors.ts";
 import { covers } from "./support/coverage.ts";
 
-Deno.test("euro spacing is diagnostic by default", () => {
+test("euro spacing is diagnostic by default", () => {
   const result = runPipeline(
     "12€",
     [NUMERIC_PROTECTION_RULE, EURO_SPACING_RULE],
@@ -19,7 +20,7 @@ Deno.test("euro spacing is diagnostic by default", () => {
   assert.equal(result.diagnostics[0].replacement, "12\u00a0€");
 });
 
-Deno.test("euro spacing fixes placement and spacing when requested", () => {
+test("euro spacing fixes placement and spacing when requested", () => {
   covers("number.euro.nbsp-before");
   const result = runPipeline("€12 ; 20 €", IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
@@ -28,7 +29,7 @@ Deno.test("euro spacing fixes placement and spacing when requested", () => {
   assert.equal(result.value, "12\u00a0€\u202f; 20\u00a0€");
 });
 
-Deno.test("euro spacing preserves other and ambiguous currencies", () => {
+test("euro spacing preserves other and ambiguous currencies", () => {
   covers("number.euro.nbsp-before", ["ambiguous-currency"]);
   const input = "12 USD / 12$ / $12 / 12 £ / £12 / 12 EUR";
   const result = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
@@ -43,7 +44,7 @@ Deno.test("euro spacing preserves other and ambiguous currencies", () => {
   );
 });
 
-Deno.test("euro spacing preserves protected URI", () => {
+test("euro spacing preserves protected URI", () => {
   covers("number.euro.nbsp-before", ["protected-content"]);
   const input = "https://x.test/12€";
   const result = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
@@ -52,7 +53,7 @@ Deno.test("euro spacing preserves protected URI", () => {
   assert.equal(result.value, input);
 });
 
-Deno.test("euro spacing requires classification and is idempotent", () => {
+test("euro spacing requires classification and is idempotent", () => {
   assertCode(
     () => runPipeline("12€", [EURO_SPACING_RULE], { locale: "fr-FR" }),
     "MISSING_ANNOTATION_PROVIDER",
@@ -70,7 +71,7 @@ Deno.test("euro spacing requires classification and is idempotent", () => {
   assert.deepEqual(second.diagnostics, []);
 });
 
-Deno.test("euro spacing keeps a symbol with the amount it follows", () => {
+test("euro spacing keeps a symbol with the amount it follows", () => {
   const rules = [NUMERIC_PROTECTION_RULE, EURO_SPACING_RULE];
   for (
     const [input, expected] of [
@@ -97,7 +98,7 @@ Deno.test("euro spacing keeps a symbol with the amount it follows", () => {
   }
 });
 
-Deno.test("a euro sign attached to the preceding text is reported, not moved", () => {
+test("a euro sign attached to the preceding text is reported, not moved", () => {
   // Issue #36: moving the sign would glue the preceding word to the amount.
   const rules = [NUMERIC_PROTECTION_RULE, EURO_SPACING_RULE];
   for (

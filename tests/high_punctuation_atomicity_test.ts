@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   HIGH_PUNCTUATION_RULES,
@@ -28,7 +29,7 @@ function selectedHighRules(ruleIds: readonly string[]) {
   return [NUMERIC_PROTECTION_RULE, ...selected];
 }
 
-Deno.test("high-punctuation before rules only normalize preceding whitespace", () => {
+test("high-punctuation before rules only normalize preceding whitespace", () => {
   covers("punctuation.colon.nbsp-before");
   covers("punctuation.semicolon.nnbsp-before");
   covers("punctuation.question.nnbsp-before");
@@ -49,7 +50,7 @@ Deno.test("high-punctuation before rules only normalize preceding whitespace", (
   );
 });
 
-Deno.test("high-punctuation after rules only normalize following whitespace", () => {
+test("high-punctuation after rules only normalize following whitespace", () => {
   covers("punctuation.colon.space-after");
   covers("punctuation.semicolon.space-after");
   covers("punctuation.question.space-after");
@@ -67,7 +68,7 @@ Deno.test("high-punctuation after rules only normalize following whitespace", ()
   );
 });
 
-Deno.test("atomic high-punctuation rules report independently in lint mode", () => {
+test("atomic high-punctuation rules report independently in lint mode", () => {
   const input = "Colon:suite;encore?vraiment!fin";
   const result = runPipeline(
     input,
@@ -100,7 +101,7 @@ Deno.test("atomic high-punctuation rules report independently in lint mode", () 
   );
 });
 
-Deno.test("shared high-punctuation boundaries have one owning rule", () => {
+test("shared high-punctuation boundaries have one owning rule", () => {
   covers("punctuation.colon.space-after", ["adjacent-punctuation"]);
   const input = "A:;B;:C";
   const rules = [NUMERIC_PROTECTION_RULE, ...HIGH_PUNCTUATION_RULES];
@@ -159,7 +160,7 @@ Deno.test("shared high-punctuation boundaries have one owning rule", () => {
   );
 });
 
-Deno.test("atomic high-punctuation changes retain source IDs and UTF-16 coordinates", () => {
+test("atomic high-punctuation changes retain source IDs and UTF-16 coordinates", () => {
   const input = [
     { id: "lead", value: "🚀 Mot " },
     { id: "mark", value: ":" },
@@ -227,7 +228,7 @@ Deno.test("atomic high-punctuation changes retain source IDs and UTF-16 coordina
   );
 });
 
-Deno.test("atomic high-punctuation rules preserve protected and technical contexts", () => {
+test("atomic high-punctuation rules preserve protected and technical contexts", () => {
   covers("punctuation.colon.nbsp-before", [
     "time",
     "ratio",
@@ -286,7 +287,7 @@ Deno.test("atomic high-punctuation rules preserve protected and technical contex
   );
 });
 
-Deno.test("the complete executable preset preserves high-punctuation output", () => {
+test("the complete executable preset preserves high-punctuation output", () => {
   const input = "Note:exemple; vraiment? Bravo!";
   const first = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
@@ -308,7 +309,7 @@ Deno.test("the complete executable preset preserves high-punctuation output", ()
   }
 });
 
-Deno.test("no space is required after a mark that ends the text", () => {
+test("no space is required after a mark that ends the text", () => {
   covers("punctuation.colon.space-after", ["end-of-text"]);
   covers("punctuation.semicolon.space-after", ["end-of-text"]);
   covers("punctuation.question.space-after", ["end-of-text"]);
@@ -334,7 +335,7 @@ Deno.test("no space is required after a mark that ends the text", () => {
   }
 });
 
-Deno.test("high punctuation leaves protected marks and spacing alone", () => {
+test("high punctuation leaves protected marks and spacing alone", () => {
   covers("punctuation.semicolon.nnbsp-before", ["protected-content"]);
   covers("punctuation.semicolon.space-after", ["protected-content"]);
   covers("punctuation.question.nnbsp-before", ["protected-content"]);
@@ -345,30 +346,26 @@ Deno.test("high punctuation leaves protected marks and spacing alone", () => {
   for (
     const input of [
       [{ id: "code", value: "a ; b ? c ! d", protected: true }],
-      [{ id: "text", value: "Mot " }, {
-        id: "code",
-        value: ";x",
-        protected: true,
-      }],
-      [{ id: "text", value: "a ;" }, {
-        id: "code",
-        value: " b",
-        protected: true,
-      }],
-      [{ id: "code", value: "x ", protected: true }, {
-        id: "text",
-        value: "?suite",
-      }],
-      [{ id: "text", value: "a ?" }, {
-        id: "code",
-        value: "  b",
-        protected: true,
-      }],
-      [{ id: "text", value: "Oui" }, {
-        id: "code",
-        value: " ! code",
-        protected: true,
-      }],
+      [
+        { id: "text", value: "Mot " },
+        { id: "code", value: ";x", protected: true },
+      ],
+      [
+        { id: "text", value: "a ;" },
+        { id: "code", value: " b", protected: true },
+      ],
+      [
+        { id: "code", value: "x ", protected: true },
+        { id: "text", value: "?suite" },
+      ],
+      [
+        { id: "text", value: "a ?" },
+        { id: "code", value: "  b", protected: true },
+      ],
+      [
+        { id: "text", value: "Oui" },
+        { id: "code", value: " ! code", protected: true },
+      ],
     ]
   ) {
     const result = runPipeline(input, rules, { locale: "fr-FR", mode: "fix" });
@@ -378,7 +375,7 @@ Deno.test("high punctuation leaves protected marks and spacing alone", () => {
   }
 });
 
-Deno.test("technical syntax keeps its semicolons and question marks", () => {
+test("technical syntax keeps its semicolons and question marks", () => {
   covers("punctuation.semicolon.space-after", [
     "technical-syntax",
     "adjacent-punctuation",

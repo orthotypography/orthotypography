@@ -10,15 +10,15 @@ release.
 
 | Chantier                | État vérifié                                                                                                                               | Preuve                                                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Distribution JavaScript | Préversion `0.2.0-alpha.1` publiée le 20 octobre 2026 sur JSR et npm, sous le tag npm `latest`, avec attestation de provenance ; `0.2.0-alpha.0` publiée le 19 octobre ; `0.1.0-alpha.3` reste la dernière version de la ligne `0.1` | [Release](https://github.com/orthotypography/orthotypography/releases/tag/v0.2.0-alpha.1), [manifeste](../deno.json), [CHANGELOG](../CHANGELOG.md) |
+| Distribution JavaScript | Préversion `0.2.0-alpha.1` publiée le 20 octobre 2026 sur JSR et npm, sous le tag npm `latest`, avec attestation de provenance ; `0.2.0-alpha.0` publiée le 19 octobre ; `0.1.0-alpha.3` reste la dernière version de la ligne `0.1` | [Release](https://github.com/orthotypography/orthotypography/releases/tag/v0.2.0-alpha.1), [manifeste](../package.json), [CHANGELOG](../CHANGELOG.md) |
 | Catalogue documentaire  | Modèle de règles, autorités et deux presets français candidats ; prescriptions d’espacement après ponctuation représentées par des identifiants autonomes ; locales canoniques vérifiées | [Catalogue](catalogue-documentaire-v0.1.md), [matrice](matrice-couverture-in-2002-v0.1.md) |
-| Exécution sur la suite logique | Chaque règle s’exécute une fois par passe sur la suite logique traversant les nœuds (`RuntimeRule.apply(run)`), métadonnées tirées du catalogue, constructions numériques partagées par annotations ; croissance linéaire mesurée par `deno task bench --scaling` | [Conception](conception-suite-logique-v0.1.md), PR [nº 41](https://github.com/orthotypography/orthotypography/pull/41) à [nº 50](https://github.com/orthotypography/orthotypography/pull/50) |
+| Exécution sur la suite logique | Chaque règle s’exécute une fois par passe sur la suite logique traversant les nœuds (`RuntimeRule.apply(run)`), métadonnées tirées du catalogue, constructions numériques partagées par annotations ; croissance linéaire mesurée par `npm run bench -- --scaling` (auparavant `deno task bench --scaling`) | [Conception](conception-suite-logique-v0.1.md), PR [nº 41](https://github.com/orthotypography/orthotypography/pull/41) à [nº 50](https://github.com/orthotypography/orthotypography/pull/50) |
 | Résultats               | Modifications portées par les diagnostics, emplacements toujours sources, identifiants de changements, groupes de propositions, mode `review` et propositions écartées ; journal des changements linéaire | [Conception](conception-resultats-v0.1.md), PR [nº 38](https://github.com/orthotypography/orthotypography/pull/38), [nº 52](https://github.com/orthotypography/orthotypography/pull/52), [nº 53](https://github.com/orthotypography/orthotypography/pull/53), [nº 55](https://github.com/orthotypography/orthotypography/pull/55) à [nº 57](https://github.com/orthotypography/orthotypography/pull/57) |
 | Presets et locales      | `compilePreset` compile les presets du catalogue avec leurs modes ; `IMPRIMERIE_NATIONALE_RULES` en est dérivé ; locales canonisées, sans repli, passe sans règle applicable refusée, `skippedRuleIds` et `ruleLocaleSupport` | [Conception](conception-presets-locales-v0.1.md), [PR nº 62](https://github.com/orthotypography/orthotypography/pull/62) |
 | Erreurs et messages     | `OrthotypographyError` avec `code`, `category` et `details` ; diagnostics porteurs de `messageId` et `messageArgs`, gabarits anglais exportés dans `DIAGNOSTIC_MESSAGES` | [Conception](conception-erreurs-messages-v0.1.md), [PR nº 65](https://github.com/orthotypography/orthotypography/pull/65) |
 | Changements localisés   | `TextChange` et `applyTextChanges` avec contrôles du texte attendu, des segments, des bornes UTF-16, des chevauchements et des protections | [Contrat](integration-contract-v0.1.md), [implémentation](../src/changes.ts)                                           |
 | Registres               | Unités et monnaies documentées ; leur présence ne signifie pas que toutes les corrections sont activées par défaut                         | [Unités](registre-unites-v0.7.md), [monnaies](registre-monnaies-v0.7.md)                                               |
-| Matrice de couverture   | Prescriptions du dépouillement reliées au catalogue, à l’exécution, aux tests, aux exclusions et au preset IN 2002 ; tableau généré depuis le catalogue et les déclarations `covers` des tests, vérifié par `deno task check` ; exceptions structurées au catalogue | [Matrice](matrice-couverture-in-2002-v0.1.md), [conception](conception-matrice-generee-v0.1.md), [PR nº 76](https://github.com/orthotypography/orthotypography/pull/76) |
+| Matrice de couverture   | Prescriptions du dépouillement reliées au catalogue, à l’exécution, aux tests, aux exclusions et au preset IN 2002 ; tableau généré depuis le catalogue et les déclarations `covers` des tests, vérifié par `npm run check` ; exceptions structurées au catalogue | [Matrice](matrice-couverture-in-2002-v0.1.md), [conception](conception-matrice-generee-v0.1.md), [PR nº 76](https://github.com/orthotypography/orthotypography/pull/76) |
 | Groupement des chiffres | Prescription historique et transposition Unicode spécifiées ; premier lint candidat limité aux quantités déjà classifiées, hors preset et sans correction | [Spécification](groupement-chiffres-v0.1.md), [matrice](matrice-couverture-in-2002-v0.1.md) |
 | Ponctuation haute       | Règles d’espace avant et après exécutées et diagnostiquées sous huit identifiants atomiques ; aucune espace imposée devant un signe fermant, une virgule ou un point ; blanc correct d’un nœud voisin laissé en place | [Catalogue](../src/catalogue/rules.ts), [tests](../tests/closing_signs_test.ts), [matrice](matrice-couverture-in-2002-v0.1.md) |
 | Points de suspension    | Quatre règles atomiques cataloguées ; correction du glyphe des formes finales ou initiales certaines et espace après `…` initiale structurelle, hors preset, publiées dans `0.1.0-alpha.3` ; classification partagée par annotations (`classify.ellipsis-candidates`, dans le preset) depuis `0.2.0-alpha.1` | [Conception](points-de-suspension-v0.1.md), [tests](../tests/ellipsis_initial_spacing_test.ts), [matrice](matrice-couverture-in-2002-v0.1.md) |
@@ -113,6 +113,38 @@ leurs propres préversions `0.2.0-alpha.0` (PR nº 15 à 18 des intégrations) ;
 leur avancement et la validation réelle dans Google Docs sont suivis dans la
 [feuille de route des intégrations](https://github.com/orthotypography/orthotypography-integrations/blob/main/docs/roadmap.md).
 
+## Passage à Node.js
+
+L’équipe de Deno a annoncé le 9 octobre 2026, en rejoignant Cloudflare, qu’elle
+maintiendrait le runtime un an par des versions correctives mensuelles, puis
+cesserait de le développer. Le dépôt quitte donc Deno pour Node.js, sur le
+modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend pas :
+`src/` n’utilise aucune API de runtime.
+
+- **Implémenté, à valider en revue** : branche `build/node-toolchain`.
+  `package.json` et `jsr.json` remplacent `deno.json` ; tests sur `node:test`,
+  types vérifiés par TypeScript (`erasableSyntaxOnly`, `src/` sans types
+  Node.js), formatage par dprint au style de Deno, lint par oxlint avec les
+  règles recommandées de `deno lint`, documentation de l’API vérifiée par
+  TypeDoc, paquet npm compilé par TypeScript au lieu de dnt, workflows CI et de
+  publication sans Deno. Node.js 24 sert au développement ; 22.18 est le
+  minimum, premier à exécuter TypeScript sans option.
+- **Validé hors ligne** : les 276 tests de `main` passent sous Node.js 22 comme
+  sous Deno 2.9.6 ; le paquet npm compilé depuis le tag `v0.2.0-alpha.1` a les
+  mêmes déclarations et le même JavaScript que la version publiée, au module de
+  polyfill de dnt près.
+  L’essai à blanc JSR (`npm run jsr:check`) réussit. L’outil `jsr` 0.14.3
+  télécharge par défaut Deno 2.6.7, dont le contrôle des types lents rejette
+  `ERROR_CODES` ; `scripts/jsr.ts` lui fait donc exécuter le binaire de la
+  dépendance de développement `deno`, épinglée en 2.9.6. Deno ne subsiste plus
+  que comme moteur de la publication JSR.
+- **Points ouverts** : la publication JSR reste tributaire de Deno et de JSR,
+  dont l’avenir est lié à celui de Deno ; le seuil de 2,6 par doublement, mesuré sous Deno,
+  est à réévaluer, une exécution unique sous Node.js 22 et 24 dépassant 2,6 sur
+  deux ou trois lignes (2,7 à 3,0) ; les valeurs absolues de
+  [`performances-v0.1.md`](performances-v0.1.md) restent des mesures Deno.
+  Aucune publication n’accompagne ce changement.
+
 ## Prochaines tâches proposées
 
 1. **Validation réelle de `0.2.0-alpha.1` et retours des intégrations.** Les
@@ -147,8 +179,9 @@ leur avancement et la validation réelle dans Google Docs sont suivis dans la
      dépouillement. Toute nouvelle règle naît en `lint`, hors preset, avec sa
      fiche, ses exceptions, ses tests positifs, négatifs, protégés et
      inter-nœuds, et sa ligne de matrice. Critères mécaniques :
-     `deno task check`, `deno task test`, `deno task bench --scaling` sans
-     croissance au-dessus d’un facteur 2,6 par doublement, aucune proposition
+     `npm run check`, `npm test`, `npm run bench -- --scaling` sans
+     croissance au-dessus d’un facteur 2,6 par doublement (seuil fixé sous
+     Deno, à réévaluer sous Node.js : voir « Passage à Node.js »), aucune proposition
      sur le texte attendu du corpus, idempotence.
    - L’admission au preset est une décision explicite, consignée ici, après
      passage sur le corpus et, pour les règles qui modifient le texte, un
@@ -172,8 +205,8 @@ leur avancement et la validation réelle dans Google Docs sont suivis dans la
    commandes documentées correspondent au manifeste courant.
 5. **Matrice de couverture.** Première version achevée dans
    [`matrice-couverture-in-2002-v0.1.md`](matrice-couverture-in-2002-v0.1.md).
-   Son tableau est généré par `deno task matrix` et vérifié par
-   `deno task check` ; la prose et l’en-tête restent rédigés à la main
+   Son tableau est généré par `npm run matrix` et vérifié par
+   `npm run check` ; la prose et l’en-tête restent rédigés à la main
    ([nº 28](https://github.com/orthotypography/orthotypography/issues/28)).
 6. **Extension atomique des règles (historique).** Le modèle révisé de l’issue
    [nº 21](https://github.com/orthotypography/orthotypography/issues/21) est

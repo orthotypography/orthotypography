@@ -1,3 +1,4 @@
+import { readFile, writeFile } from "node:fs/promises";
 import { CURRENCIES } from "../src/registry/currency-data.ts";
 import type { CurrencyRegistryProvenance } from "../src/registry/currency-types.ts";
 import {
@@ -11,10 +12,12 @@ import {
 
 function option(name: string): string | undefined {
   const prefix = `--${name}=`;
-  const inline = Deno.args.find((argument) => argument.startsWith(prefix));
+  const inline = process.argv.slice(2).find((argument) =>
+    argument.startsWith(prefix)
+  );
   if (inline !== undefined) return inline.slice(prefix.length);
-  const index = Deno.args.indexOf(`--${name}`);
-  return index === -1 ? undefined : Deno.args[index + 1];
+  const index = process.argv.slice(2).indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv.slice(2)[index + 1];
 }
 
 async function sha256(value: string): Promise<string> {
@@ -28,7 +31,7 @@ async function sha256(value: string): Promise<string> {
 }
 
 async function loadXml(input: string | undefined): Promise<string> {
-  if (input !== undefined) return await Deno.readTextFile(input);
+  if (input !== undefined) return await readFile(input, "utf8");
   const response = await fetch(SIX_LIST_ONE_URL, {
     headers: { accept: "application/xml, text/xml" },
   });
@@ -69,17 +72,17 @@ if (import.meta.main) {
     parsed.entitiesWithoutCurrency.length,
   );
 
-  if (!Deno.args.includes("--write")) {
+  if (!process.argv.slice(2).includes("--write")) {
     console.log(report);
     console.log("Preview only; pass --write to update the checked-in files.");
   } else {
     const output = option("output") ?? "src/registry/currency-data.ts";
     const reportPath = option("report") ?? "docs/iso-4217-update.md";
-    await Deno.writeTextFile(
+    await writeFile(
       output,
       renderCurrencyDataModule(currencies, provenance),
     );
-    await Deno.writeTextFile(reportPath, report);
+    await writeFile(reportPath, report);
     console.log(`Updated ${output} and ${reportPath}.`);
   }
 }

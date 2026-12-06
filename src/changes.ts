@@ -89,18 +89,18 @@ function applySegmentChanges(
 /** Applies guarded source-coordinate changes to one string. */
 export function applyTextChanges(
   source: string,
-  changes: readonly GuardedChange[],
+  changes: readonly Omit<TextChange, "id">[],
 ): string;
 
 /** Applies guarded source-coordinate changes to their source segments. */
 export function applyTextChanges(
   source: readonly TextSegment[],
-  changes: readonly GuardedChange[],
+  changes: readonly Omit<TextChange, "id">[],
 ): readonly TextSegment[];
 
 export function applyTextChanges(
   source: string | readonly TextSegment[],
-  changes: readonly GuardedChange[],
+  changes: readonly Omit<TextChange, "id">[],
 ): string | readonly TextSegment[] {
   const stringInput = typeof source === "string";
   const segments: readonly TextSegment[] = stringInput

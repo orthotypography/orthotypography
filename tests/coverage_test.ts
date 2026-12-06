@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RULES } from "../src/catalogue/mod.ts";
 import { EXECUTABLE_RULES } from "../src/mod.ts";
@@ -7,7 +8,7 @@ import { parseCoverage, readCoverage } from "../scripts/test_coverage.ts";
 // (docs/conception-matrice-generee-v0.1.md).
 const root = new URL("../", import.meta.url);
 
-Deno.test("every executable rule and testable exception is covered", async () => {
+test("every executable rule and testable exception is covered", async () => {
   const declarations = await readCoverage(root);
   const covered = new Set<string>();
   for (const { ruleId, exceptionIds } of declarations) {
@@ -31,7 +32,7 @@ Deno.test("every executable rule and testable exception is covered", async () =>
   assert.deepEqual(missing, []);
 });
 
-Deno.test("coverage declarations name catalogued rules and exceptions", async () => {
+test("coverage declarations name catalogued rules and exceptions", async () => {
   for (const { file, ruleId, exceptionIds } of await readCoverage(root)) {
     const rule = RULES.find(({ id }) => id === ruleId);
     assert.ok(rule, `${file}: unknown rule ${ruleId}`);
@@ -44,7 +45,7 @@ Deno.test("coverage declarations name catalogued rules and exceptions", async ()
   }
 });
 
-Deno.test("coverage declarations are read from literal calls", () => {
+test("coverage declarations are read from literal calls", () => {
   assert.deepEqual(
     parseCoverage(
       "x_test.ts",

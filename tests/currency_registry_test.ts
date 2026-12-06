@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CURRENCIES,
@@ -8,7 +9,7 @@ import {
   validateCurrencyRegistry,
 } from "../src/registry/mod.ts";
 
-Deno.test("currency registry is internally consistent", () => {
+test("currency registry is internally consistent", () => {
   assert.equal(
     CURRENCY_REGISTRY_VERSION,
     "iso-4217-six-2026-08-30-subset",
@@ -18,14 +19,14 @@ Deno.test("currency registry is internally consistent", () => {
   assert.deepEqual(validateCurrencyRegistry(), []);
 });
 
-Deno.test("currency registry resolves exact ISO codes", () => {
+test("currency registry resolves exact ISO codes", () => {
   assert.equal(resolveCurrencyCode("EUR")?.numericCode, "978");
   assert.equal(resolveCurrencyCode("CHF")?.minorUnit, 2);
   assert.equal(resolveCurrencyCode("eur"), null);
   assert.equal(resolveCurrencyCode("BGN"), null);
 });
 
-Deno.test("currency symbols expose rather than erase ambiguity", () => {
+test("currency symbols expose rather than erase ambiguity", () => {
   assert.deepEqual(
     resolveCurrencyNotation("€")?.currencies.map(({ code }) => code),
     ["EUR"],

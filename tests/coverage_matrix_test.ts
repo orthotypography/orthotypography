@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   type MatrixData,
@@ -22,7 +23,7 @@ const coverage = [
 const labels = { "protected-content": "contenu protégé" };
 const columns = ["P", "C", "E", "T", "S", "X", "G"];
 
-Deno.test("matrix rows combine the catalogue, the preset, and the tests", () => {
+test("matrix rows combine the catalogue, the preset, and the tests", () => {
   const data: MatrixData = {
     columns,
     exceptionLabels: labels,
@@ -48,7 +49,7 @@ Deno.test("matrix rows combine the catalogue, the preset, and the tests", () => 
   ]);
 });
 
-Deno.test("matrix data must stay consistent with the catalogue", () => {
+test("matrix data must stay consistent with the catalogue", () => {
   const row = {
     prescription: "`space.before.comma`",
     rule: "punctuation.comma.no-space-before",
@@ -87,7 +88,7 @@ Deno.test("matrix data must stay consistent with the catalogue", () => {
   );
 });
 
-Deno.test("the table is replaced between its markers only", () => {
+test("the table is replaced between its markers only", () => {
   const document =
     "avant\n<!-- coverage-matrix:start -->\nancien\n<!-- coverage-matrix:end -->\naprès\n";
   assert.equal(

@@ -151,7 +151,7 @@ function groupViolations(
     }
     if (
       JSON.stringify([...fromProposals].sort()) !==
-        JSON.stringify([...group.changeIds].sort())
+      JSON.stringify([...group.changeIds].sort())
     ) {
       violations.push(`group ${group.id} changes differ from its proposals`);
     }

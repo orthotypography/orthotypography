@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   fetchNpmDistTags,
@@ -11,7 +12,7 @@ function response(body: unknown, status = 200): Response {
   });
 }
 
-Deno.test("release registry state resolves each registry independently", async () => {
+test("release registry state resolves each registry independently", async () => {
   const requested: string[] = [];
   const fetcher = (input: string | URL | Request): Promise<Response> => {
     const url = String(input);
@@ -37,7 +38,7 @@ Deno.test("release registry state resolves each registry independently", async (
   ]);
 });
 
-Deno.test("missing packages are treated as unpublished", async () => {
+test("missing packages are treated as unpublished", async () => {
   const fetcher = (): Promise<Response> =>
     Promise.resolve(response({ error: "not found" }, 404));
 
@@ -47,7 +48,7 @@ Deno.test("missing packages are treated as unpublished", async () => {
   );
 });
 
-Deno.test("all partial-release registry states remain distinguishable", async () => {
+test("all partial-release registry states remain distinguishable", async () => {
   for (
     const expected of [
       { jsr: false, npm: false },
@@ -82,7 +83,7 @@ Deno.test("all partial-release registry states remain distinguishable", async ()
   }
 });
 
-Deno.test("registry errors and malformed metadata fail closed", async () => {
+test("registry errors and malformed metadata fail closed", async () => {
   await assert.rejects(
     () =>
       fetchRegistryPresence(
@@ -105,7 +106,7 @@ Deno.test("registry errors and malformed metadata fail closed", async () => {
   );
 });
 
-Deno.test("npm dist-tags are read from the scoped package endpoint", async () => {
+test("npm dist-tags are read from the scoped package endpoint", async () => {
   const requested: string[] = [];
   const fetcher = (input: string | URL | Request): Promise<Response> => {
     requested.push(String(input));
@@ -123,7 +124,7 @@ Deno.test("npm dist-tags are read from the scoped package endpoint", async () =>
   ]);
 });
 
-Deno.test("npm dist-tag errors and malformed metadata fail closed", async () => {
+test("npm dist-tag errors and malformed metadata fail closed", async () => {
   await assert.rejects(
     fetchNpmDistTags(
       "@orthotypography/core",

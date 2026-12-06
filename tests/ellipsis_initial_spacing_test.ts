@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -19,7 +20,7 @@ const rules = [
 ] as const;
 const fix = { locale: "fr-FR", mode: "fix" } as const;
 
-Deno.test("initial spacing fixes only a certain structural beginning", () => {
+test("initial spacing fixes only a certain structural beginning", () => {
   covers("punctuation.ellipsis.initial.space-after");
   for (
     const [input, expected] of [
@@ -47,7 +48,7 @@ Deno.test("initial spacing fixes only a certain structural beginning", () => {
   }]);
 });
 
-Deno.test("initial spacing preserves excluded functions and syntax", () => {
+test("initial spacing preserves excluded functions and syntax", () => {
   covers("punctuation.ellipsis.initial.space-after", [
     "unestablished-beginning",
     "technical-syntax",
@@ -87,7 +88,7 @@ Deno.test("initial spacing preserves excluded functions and syntax", () => {
   }
 });
 
-Deno.test("initial spacing keeps source segments and guarded UTF-16 offsets", () => {
+test("initial spacing keeps source segments and guarded UTF-16 offsets", () => {
   const input = [
     { id: "ellipsis", value: "  …" },
     { id: "word", value: "Suite 🚀" },
@@ -119,22 +120,21 @@ Deno.test("initial spacing keeps source segments and guarded UTF-16 offsets", ()
     ], result.changes), "INVALID_CHANGE");
 });
 
-Deno.test("initial spacing does not cross protected boundaries", () => {
+test("initial spacing does not cross protected boundaries", () => {
   covers("punctuation.ellipsis.initial.space-after", ["protected-content"]);
   const inputs = [
-    [{ id: "mark", value: "…" }, {
-      id: "word",
-      value: "Suite",
-      protected: true,
-    }],
-    [{ id: "mark", value: "…", protected: true }, {
-      id: "word",
-      value: "Suite",
-    }],
-    [{ id: "prefix", value: "A", protected: true }, {
-      id: "mark",
-      value: "…Suite",
-    }],
+    [
+      { id: "mark", value: "…" },
+      { id: "word", value: "Suite", protected: true },
+    ],
+    [
+      { id: "mark", value: "…", protected: true },
+      { id: "word", value: "Suite" },
+    ],
+    [
+      { id: "prefix", value: "A", protected: true },
+      { id: "mark", value: "…Suite" },
+    ],
   ];
   for (const input of inputs) {
     const result = runPipeline(input, rules, fix);
@@ -143,7 +143,7 @@ Deno.test("initial spacing does not cross protected boundaries", () => {
   }
 });
 
-Deno.test("initial spacing defaults to lint and explicit fix is idempotent", () => {
+test("initial spacing defaults to lint and explicit fix is idempotent", () => {
   const input = "…Suite";
   const lint = runPipeline(input, rules, { locale: "fr-FR" });
   assert.equal(lint.value, input);
@@ -158,7 +158,7 @@ Deno.test("initial spacing defaults to lint and explicit fix is idempotent", () 
   assert.deepEqual(again.diagnostics, []);
 });
 
-Deno.test("glyph and initial spacing produce disjoint source changes", () => {
+test("glyph and initial spacing produce disjoint source changes", () => {
   const input = [
     { id: "ellipsis", value: "…" },
     { id: "word", value: "Suite 🚀 hésite..." },
@@ -228,7 +228,7 @@ Deno.test("glyph and initial spacing produce disjoint source changes", () => {
   ]]);
 });
 
-Deno.test("initial spacing stays outside the executable preset", () => {
+test("initial spacing stays outside the executable preset", () => {
   const result = runPipeline("…Suite", IMPRIMERIE_NATIONALE_RULES, fix);
   assert.equal(result.value, "…Suite");
   assert.ok(

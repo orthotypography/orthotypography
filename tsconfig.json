@@ -1,0 +1,24 @@
+{
+  // Type checks the sources, tests, and scripts, which Node.js runs directly:
+  // only erasable TypeScript syntax, and relative imports with their `.ts`
+  // extension. `tsconfig.build.json` checks the library on its own, without
+  // the Node.js types, and emits the npm package.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "tests", "scripts"]
+}

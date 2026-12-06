@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FRENCH_GUILLEMETS_SPACING_RULE,
@@ -27,7 +28,7 @@ function applyNodeChanges(
   return result;
 }
 
-Deno.test("text-node fixes preserve tree boundaries", () => {
+test("text-node fixes preserve tree boundaries", () => {
   const result = runTextNodePipeline(
     [
       { id: "opening", value: "«Version " },
@@ -71,7 +72,7 @@ Deno.test("text-node fixes preserve tree boundaries", () => {
   );
 });
 
-Deno.test("text-node lint exposes source diagnostics without mutation", () => {
+test("text-node lint exposes source diagnostics without mutation", () => {
   const nodes = [
     { id: "opening", value: "«texte" },
     { id: "closing", value: "»" },
@@ -102,7 +103,7 @@ Deno.test("text-node lint exposes source diagnostics without mutation", () => {
   );
 });
 
-Deno.test("classifier fragments fold back into their source node", () => {
+test("classifier fragments fold back into their source node", () => {
   const source = "«Version 1.2.3»";
   const result = runTextNodePipeline(
     [{ id: "paragraph", value: source }],
@@ -117,7 +118,7 @@ Deno.test("classifier fragments fold back into their source node", () => {
   assert.equal(applyNodeChanges(source, result.changes), result.nodes[0].value);
 });
 
-Deno.test("changes reproduce fixes after protected classifier fragments", () => {
+test("changes reproduce fixes after protected classifier fragments", () => {
   const source = "Version 1.2.3 : 25%. Bonjour , monde.";
   const result = runTextNodePipeline(
     [{ id: "paragraph", value: source }],
@@ -132,7 +133,7 @@ Deno.test("changes reproduce fixes after protected classifier fragments", () => 
   assert.ok(result.changes.every(({ segmentId }) => segmentId === "paragraph"));
 });
 
-Deno.test("high punctuation crosses inline formatting boundaries", () => {
+test("high punctuation crosses inline formatting boundaries", () => {
   const cases = [
     {
       nodes: [
@@ -184,17 +185,17 @@ Deno.test("high punctuation crosses inline formatting boundaries", () => {
   }
 });
 
-Deno.test("cross-segment punctuation preserves technical sequences", () => {
+test("cross-segment punctuation preserves technical sequences", () => {
   for (
     const nodes of [
       [
         { id: "left", value: "Déclaration !" },
         { id: "right", value: "important" },
       ],
-      [{ id: "left", value: "https" }, {
-        id: "right",
-        value: "://example.test",
-      }],
+      [
+        { id: "left", value: "https" },
+        { id: "right", value: "://example.test" },
+      ],
       [{ id: "left", value: "Quoi!" }, { id: "right", value: "?" }],
     ]
   ) {
@@ -208,7 +209,7 @@ Deno.test("cross-segment punctuation preserves technical sequences", () => {
   }
 });
 
-Deno.test("cross-segment lint relates whitespace in neighboring nodes", () => {
+test("cross-segment lint relates whitespace in neighboring nodes", () => {
   const result = runTextNodePipeline(
     [
       { id: "emphasis", value: "Bonjour " },
@@ -226,7 +227,7 @@ Deno.test("cross-segment lint relates whitespace in neighboring nodes", () => {
   assert.deepEqual(result.changes, []);
 });
 
-Deno.test("low punctuation removes whitespace from neighboring nodes", () => {
+test("low punctuation removes whitespace from neighboring nodes", () => {
   const cases = [
     {
       nodes: [
@@ -271,7 +272,7 @@ Deno.test("low punctuation removes whitespace from neighboring nodes", () => {
   }
 });
 
-Deno.test("low-punctuation lint relates preceding-node whitespace", () => {
+test("low-punctuation lint relates preceding-node whitespace", () => {
   const result = runTextNodePipeline(
     [
       { id: "emphasis", value: "Bonjour " },
@@ -289,7 +290,7 @@ Deno.test("low-punctuation lint relates preceding-node whitespace", () => {
   assert.deepEqual(result.changes, []);
 });
 
-Deno.test("low punctuation does not edit protected neighboring whitespace", () => {
+test("low punctuation does not edit protected neighboring whitespace", () => {
   covers("punctuation.comma.no-space-before", ["protected-content"]);
   const nodes = [
     { id: "protected", value: "Code ", protected: true },

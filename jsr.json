@@ -1,0 +1,20 @@
+{
+  "name": "@orthotypography/core",
+  "version": "0.2.0-alpha.1",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/mod.ts",
+    "./catalogue": "./src/catalogue/mod.ts",
+    "./registry": "./src/registry/mod.ts"
+  },
+  "publish": {
+    "include": [
+      "README.md",
+      "LICENSE",
+      "CHANGELOG.md",
+      "RELEASING.md",
+      "docs/**/*.md",
+      "src/**/*.ts"
+    ]
+  }
+}

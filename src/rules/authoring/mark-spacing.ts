@@ -19,15 +19,19 @@ type DiagnosticMessage = ReturnType<typeof diagnosticMessage>;
 
 /** What a rule sees around one occurrence of its mark. */
 export class MarkContext {
+  readonly scan: RunScan;
+  readonly mark: string;
+  readonly index: number;
+  readonly stretch: number;
   #before?: Spacing;
   #after?: Spacing;
 
-  constructor(
-    readonly scan: RunScan,
-    readonly mark: string,
-    readonly index: number,
-    readonly stretch: number,
-  ) {}
+  constructor(scan: RunScan, mark: string, index: number, stretch: number) {
+    this.scan = scan;
+    this.mark = mark;
+    this.index = index;
+    this.stretch = stretch;
+  }
 
   /** Spacing before the mark, read on demand. */
   get before(): Spacing {

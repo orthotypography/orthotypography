@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   resolveUnitExpression,
@@ -8,7 +9,7 @@ import {
   validateUnitRegistry,
 } from "../src/registry/mod.ts";
 
-Deno.test("SI registry is internally consistent", () => {
+test("SI registry is internally consistent", () => {
   assert.equal(UNIT_REGISTRY_VERSION, "bipm-si-9.4.01-2026");
   assert.deepEqual(validateUnitRegistry(), []);
   assert.equal(
@@ -22,7 +23,7 @@ Deno.test("SI registry is internally consistent", () => {
   assert.equal(SI_PREFIXES.length, 24);
 });
 
-Deno.test("SI registry resolves exact and prefixed symbols", () => {
+test("SI registry resolves exact and prefixed symbols", () => {
   assert.equal(resolveUnitSymbol("kg")?.unit.name, "kilogram");
   assert.equal(resolveUnitSymbol("km")?.prefix?.name, "kilo");
   assert.equal(resolveUnitSymbol("mV")?.unit.symbol, "V");
@@ -31,19 +32,19 @@ Deno.test("SI registry resolves exact and prefixed symbols", () => {
   assert.equal(resolveUnitSymbol("°C")?.unit.name, "degree Celsius");
 });
 
-Deno.test("SI registry is case-sensitive and rejects compound prefixes", () => {
+test("SI registry is case-sensitive and rejects compound prefixes", () => {
   for (const symbol of ["Kg", "pa", "µkg", "mkg", "kkg", "sec", "mps"]) {
     assert.equal(resolveUnitSymbol(symbol), null, symbol);
   }
 });
 
-Deno.test("angle units retain their no-space exception", () => {
+test("angle units retain their no-space exception", () => {
   for (const symbol of ["°", "′", "″"]) {
     assert.equal(resolveUnitSymbol(symbol)?.unit.spacing, "none", symbol);
   }
 });
 
-Deno.test("unit expressions resolve products, quotients, and powers", () => {
+test("unit expressions resolve products, quotients, and powers", () => {
   assert.deepEqual(
     resolveUnitExpression("m/s")?.factors.map(({ symbol, position }) => [
       symbol,
@@ -63,13 +64,13 @@ Deno.test("unit expressions resolve products, quotients, and powers", () => {
   assert.equal(resolveUnitExpression("kg m s⁻²")?.compound, true);
 });
 
-Deno.test("unit expressions reject ambiguous or non-SI spellings", () => {
+test("unit expressions reject ambiguous or non-SI spellings", () => {
   for (const expression of ["m/s/kg", "m·s", "mps", "m⁰", "µkg/s"]) {
     assert.equal(resolveUnitExpression(expression), null, expression);
   }
 });
 
-Deno.test("unit expression AST makes parenthesized quotients unambiguous", () => {
+test("unit expression AST makes parenthesized quotients unambiguous", () => {
   const grouped = resolveUnitExpression("m/(s⋅kg)");
   assert.equal(grouped?.ast.kind, "quotient");
   assert.deepEqual(
@@ -93,7 +94,7 @@ Deno.test("unit expression AST makes parenthesized quotients unambiguous", () =>
   );
 });
 
-Deno.test("unit expression AST rejects malformed or ambiguous groups", () => {
+test("unit expression AST rejects malformed or ambiguous groups", () => {
   for (
     const expression of [
       "m//s",
