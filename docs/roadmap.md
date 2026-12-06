@@ -12,7 +12,7 @@ release.
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | Distribution JavaScript | Préversion `0.2.0-alpha.1` publiée le 20 octobre 2026 sur JSR et npm, sous le tag npm `latest`, avec attestation de provenance ; `0.2.0-alpha.0` publiée le 19 octobre ; `0.1.0-alpha.3` reste la dernière version de la ligne `0.1` | [Release](https://github.com/orthotypography/orthotypography/releases/tag/v0.2.0-alpha.1), [manifeste](../package.json), [CHANGELOG](../CHANGELOG.md) |
 | Catalogue documentaire  | Modèle de règles, autorités et deux presets français candidats ; prescriptions d’espacement après ponctuation représentées par des identifiants autonomes ; locales canoniques vérifiées | [Catalogue](catalogue-documentaire-v0.1.md), [matrice](matrice-couverture-in-2002-v0.1.md) |
-| Exécution sur la suite logique | Chaque règle s’exécute une fois par passe sur la suite logique traversant les nœuds (`RuntimeRule.apply(run)`), métadonnées tirées du catalogue, constructions numériques partagées par annotations ; croissance linéaire mesurée par `npm run bench -- --scaling` (auparavant `deno task bench --scaling`) | [Conception](conception-suite-logique-v0.1.md), PR [nº 41](https://github.com/orthotypography/orthotypography/pull/41) à [nº 50](https://github.com/orthotypography/orthotypography/pull/50) |
+| Exécution sur la suite logique | Chaque règle s’exécute une fois par passe sur la suite logique traversant les nœuds (`RuntimeRule.apply(run)`), métadonnées tirées du catalogue, constructions numériques partagées par annotations ; croissance linéaire vérifiée par `npm test` (`tests/performance/scaling_test.ts`) et mesurée par `npm run bench -- --scaling` | [Conception](conception-suite-logique-v0.1.md), PR [nº 41](https://github.com/orthotypography/orthotypography/pull/41) à [nº 50](https://github.com/orthotypography/orthotypography/pull/50) |
 | Résultats               | Modifications portées par les diagnostics, emplacements toujours sources, identifiants de changements, groupes de propositions, mode `review` et propositions écartées ; journal des changements linéaire | [Conception](conception-resultats-v0.1.md), PR [nº 38](https://github.com/orthotypography/orthotypography/pull/38), [nº 52](https://github.com/orthotypography/orthotypography/pull/52), [nº 53](https://github.com/orthotypography/orthotypography/pull/53), [nº 55](https://github.com/orthotypography/orthotypography/pull/55) à [nº 57](https://github.com/orthotypography/orthotypography/pull/57) |
 | Presets et locales      | `compilePreset` compile les presets du catalogue avec leurs modes ; `IMPRIMERIE_NATIONALE_RULES` en est dérivé ; locales canonisées, sans repli, passe sans règle applicable refusée, `skippedRuleIds` et `ruleLocaleSupport` | [Conception](conception-presets-locales-v0.1.md), [PR nº 62](https://github.com/orthotypography/orthotypography/pull/62) |
 | Erreurs et messages     | `OrthotypographyError` avec `code`, `category` et `details` ; diagnostics porteurs de `messageId` et `messageArgs`, gabarits anglais exportés dans `DIAGNOSTIC_MESSAGES` | [Conception](conception-erreurs-messages-v0.1.md), [PR nº 65](https://github.com/orthotypography/orthotypography/pull/65) |
@@ -121,7 +121,7 @@ cesserait de le développer. Le dépôt quitte donc Deno pour Node.js, sur le
 modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend pas :
 `src/` n’utilise aucune API de runtime.
 
-- **Implémenté, à valider en revue** : [PR nº 92](https://github.com/orthotypography/orthotypography/pull/92).
+- **Fusionné** le 6 décembre 2026 : [PR nº 92](https://github.com/orthotypography/orthotypography/pull/92) (`90fa924`).
   `package.json` et `jsr.json` remplacent `deno.json` ; tests sur `node:test`,
   types vérifiés par TypeScript (`erasableSyntaxOnly`, `src/` sans types
   Node.js), formatage par dprint au style de Deno, lint par oxlint avec les
@@ -139,11 +139,39 @@ modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend p
   dépendance de développement `deno`, épinglée en 2.9.6. Deno ne subsiste plus
   que comme moteur de la publication JSR.
 - **Points ouverts** : la publication JSR reste tributaire de Deno et de JSR,
-  dont l’avenir est lié à celui de Deno ; le seuil de 2,6 par doublement, mesuré sous Deno,
-  est à réévaluer, une exécution unique sous Node.js 22 et 24 dépassant 2,6 sur
-  deux ou trois lignes (2,7 à 3,0) ; les valeurs absolues de
+  dont l’avenir est lié à celui de Deno ; les valeurs absolues de
   [`performances-v0.1.md`](performances-v0.1.md) restent des mesures Deno.
-  Aucune publication n’accompagne ce changement.
+  Le seuil manuel de 2,6 par doublement, dépassé sous Node.js 22 et 24 par du
+  bruit (2,7 à 3,0 en exécution unique), est remplacé par un test automatique
+  (« Mesures de performance » ci-dessous). Aucune publication n’accompagne ce
+  changement.
+
+## Mesures de performance
+
+Plan retenu le 6 décembre 2026, sur le modèle de `greek-conversion` (dossier
+`bench/` et `tests/scaling_test.ts`), une PR par étape :
+
+1. **Croissance vérifiée par la CI** — implémenté, à valider en revue
+   ([PR nº 93](https://github.com/orthotypography/orthotypography/pull/93)). `tests/performance/scaling_test.ts`, exécuté par `npm test`
+   après les autres tests et seul, mesure chaque cas de `npm run bench --
+   --scaling` sur deux entrées dans un rapport 16, en temps processeur, et
+   échoue au-delà d’un rapport 64 (linéaire : 16 ; quadratique : 256), après
+   trois mesures. Les cas sont partagés avec le benchmark
+   (`tests/support/scaling.ts`). Un témoin vérifie qu’une règle quadratique est
+   détectée. Rejoué sur `05da77a` (`0.2.0-alpha.1`, avant la PR nº 85), le
+   test signale `applyTextChanges` (rapport 156) et rien d’autre.
+2. **Comparaison de versions dans un même processus** : `main` et une branche,
+   ordre alterné, copie témoin (A/A), au lieu d’une comparaison à
+   `performances-v0.1.md`.
+3. **Coût par appel court** : un paragraphe court seul coûte environ 180 µs
+   sous Node.js 22, dont environ 57 µs fixes par appel, contre environ 80 µs
+   par paragraphe dans un long texte ; les intégrations appellent le cœur par
+   paragraphe ou par nœud.
+4. **Taille des bundles** : n’importer que `applyTextChanges` embarque 54 Ko
+   minifiés (15 Ko compressés), catalogue et règles compris ; le paquet npm ne
+   déclare pas `sideEffects: false`. Toute correction touche le paquet publié.
+5. **Corpus réel** pour les mesures, après la PR nº 90 ; comparaison de
+   runtimes (Node.js, Deno, Bun) et nouvelle référence sous Node.js.
 
 ## Prochaines tâches proposées
 
@@ -179,9 +207,9 @@ modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend p
      dépouillement. Toute nouvelle règle naît en `lint`, hors preset, avec sa
      fiche, ses exceptions, ses tests positifs, négatifs, protégés et
      inter-nœuds, et sa ligne de matrice. Critères mécaniques :
-     `npm run check`, `npm test`, `npm run bench -- --scaling` sans
-     croissance au-dessus d’un facteur 2,6 par doublement (seuil fixé sous
-     Deno, à réévaluer sous Node.js : voir « Passage à Node.js »), aucune proposition
+     `npm run check`, `npm test` (dont le test de croissance linéaire,
+     `tests/performance/scaling_test.ts`, où chaque lot ajoute au besoin un
+     cas qui sollicite ses règles), aucune proposition
      sur le texte attendu du corpus, idempotence.
    - L’admission au preset est une décision explicite, consignée ici, après
      passage sur le corpus et, pour les règles qui modifient le texte, un
