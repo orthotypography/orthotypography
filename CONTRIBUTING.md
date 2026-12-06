@@ -32,7 +32,8 @@ npm ci                   # install the development tools
 npm run check            # formatting, lint, type checks, API documentation, and coverage matrix
 npm run format           # format the code with dprint
 npm run matrix           # regenerate the coverage matrix table
-npm test                 # test suite (node:test)
+npm test                 # test suite (node:test), then the performance tests
+npm run test:performance # linear growth of the pipeline cost only
 npm run jsr:check        # JSR dry run
 npm run npm:check        # npm build, smoke test, and pack dry run
 npm run bench            # pipeline timing on repeated corpus text
@@ -50,9 +51,20 @@ explicitly.
 behavior change that alters the corpus output requires `npm run corpus:update`
 and a review of the resulting diff in `tests/fixtures/corpus/snapshots.json`. An
 invariant violation found in existing code is reported in an issue and listed in
-`KNOWN_VIOLATIONS` (`tests/support/invariants.ts`) until it is fixed. For
-changes that may affect performance, compare `npm run bench` with the baseline
-in [`docs/performances-v0.1.md`](docs/performances-v0.1.md) on the same machine.
+`KNOWN_VIOLATIONS` (`tests/support/invariants.ts`) until it is fixed.
+
+`npm test` then runs `tests/performance/`, alone so that other test files do
+not disturb its timing. `tests/performance/scaling_test.ts` times every case of
+`tests/support/scaling.ts`, inputs that stress the logical run, dense matches,
+protected nodes, the change ledger, and `applyTextChanges`, on two inputs, the
+second sixteen times longer, by processor time. It fails when the cost grows
+more than 64 times, which a linear cost (16 times) stays far below and a
+quadratic one (256 times) far above. A rule that brings a new costly pattern
+adds a case there. `npm run bench -- --scaling` measures the same cases at
+larger sizes, to locate a growth. For changes that may affect performance,
+compare `npm run bench` before and after the change on the same machine; the
+values of [`docs/performances-v0.1.md`](docs/performances-v0.1.md) were measured
+under Deno.
 
 Tests declare the rules and catalogue exceptions they cover with
 `covers(ruleId, [exceptionIds])` (`tests/support/coverage.ts`), called with

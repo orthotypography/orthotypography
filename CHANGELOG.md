@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Check in `npm test` that the pipeline cost grows linearly
+  (`tests/performance/scaling_test.ts`): every case of
+  `npm run bench -- --scaling` and `applyTextChanges`, timed by processor
+  time on two inputs sixteen times apart, must take less than 64 times as
+  long. The test runs after the other tests, alone, and shares its inputs with
+  the benchmark (`tests/support/scaling.ts`).
+
 - Move development from Deno to Node.js, whose team announced on
   9 October 2026 that it will end its development of the Deno runtime after
   one more year of maintenance releases. Node.js 24, or 22.18 at least, runs
