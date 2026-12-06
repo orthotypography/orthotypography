@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyTextChanges, runTextNodePipeline } from "../src/mod.ts";
 import type { RunEdit, RuntimeRule } from "../src/model.ts";
@@ -55,7 +56,7 @@ function randomRule(id: string, seed: number): RuntimeRule {
   });
 }
 
-Deno.test("stacked rules keep source changes consistent with their output", () => {
+test("stacked rules keep source changes consistent with their output", () => {
   const random = seededRandom(99);
   for (let run = 0; run < 2000; run++) {
     const rules = Array.from(
@@ -82,7 +83,7 @@ Deno.test("stacked rules keep source changes consistent with their output", () =
   }
 });
 
-Deno.test("edits inside one changed piece compose like single edits", () => {
+test("edits inside one changed piece compose like single edits", () => {
   // The first rule's adjacent edits coalesce into one changed piece "bbbbbb";
   // the second edits inside it, across its end, and right after, so that the
   // ledger merges everything into one change.

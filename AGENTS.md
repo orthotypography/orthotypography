@@ -38,9 +38,13 @@ address them in scoped changes.
 
 ## Runtime and design
 
-Target the JavaScript ecosystem, including browsers and server runtimes. Deno 2
-is the canonical development environment, not a required consumer runtime. Keep
-runtime-specific facilities at explicit boundaries. Preserve deterministic,
+Target the JavaScript ecosystem, including browsers and server runtimes.
+Node.js (24, or 22.18 at least) is the canonical development environment, not a
+required consumer runtime: `src/` uses no runtime API and is type-checked
+without Node.js types. Node.js runs the TypeScript sources, tests, and scripts
+directly, so write only erasable TypeScript syntax and import relative modules
+with their `.ts` extension. Keep runtime-specific facilities at explicit
+boundaries. Preserve deterministic,
 source-backed rules, protected content, source coordinates, and atomic edits. Do
 not introduce a model service into the normalization engine.
 
@@ -61,9 +65,10 @@ not introduce a model service into the normalization engine.
 
 ## Validation
 
-Run `deno task check` and `deno task test` for source changes. For public API,
-dependency, or packaging changes, also run `deno task publish:check` and
-`deno task npm:check`. These commands are defined in `deno.json`. For
-documentation-only changes, inspect Markdown, links, and factual claims; do not
-add implementation-mirroring tests. The root formatter configuration does not
-include Markdown, so check changed Markdown explicitly.
+Install the development tools with `npm ci`. Run `npm run check` and `npm test`
+for source changes. For public API, dependency, or packaging changes, also run
+`npm run jsr:check` and `npm run npm:check`. These scripts are defined in
+`package.json`. For documentation-only changes, inspect Markdown, links, and
+factual claims; do not add implementation-mirroring tests. The formatter
+configuration (`dprint.json`) does not include Markdown, so check changed
+Markdown explicitly.

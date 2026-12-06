@@ -52,9 +52,9 @@ décisions techniques que la source ne prend pas, suivis du travail restant
 
 ## 2. Matrice
 
-Le tableau est généré par `deno task matrix` à partir du catalogue, du preset
+Le tableau est généré par `npm run matrix` à partir du catalogue, du preset
 compilé, des déclarations `covers` des tests et de
-[`data/matrice-in-2002.json`](data/matrice-in-2002.json) ; `deno task check`
+[`data/matrice-in-2002.json`](data/matrice-in-2002.json) ; `npm run check`
 échoue s’il est périmé. Le modifier à la main serait écrasé
 ([conception](conception-matrice-generee-v0.1.md)).
 

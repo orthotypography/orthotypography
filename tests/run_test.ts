@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -51,14 +52,14 @@ function fixNodes(
   return result.nodes.map(({ value }) => value);
 }
 
-Deno.test("run edits inside one node map to that node", () => {
+test("run edits inside one node map to that node", () => {
   assert.deepEqual(
     fixNodes(["Bonjour ,", "monde"], [{ start: 7, end: 8, replacement: "" }]),
     ["Bonjour,", "monde"],
   );
 });
 
-Deno.test("run edits across nodes delete per node and place text by bias", () => {
+test("run edits across nodes delete per node and place text by bias", () => {
   const edit = { start: 2, end: 4, replacement: " " };
   assert.deepEqual(fixNodes(["ab ", " ;cd"], [{ ...edit, bias: "right" }]), [
     "ab",
@@ -67,7 +68,7 @@ Deno.test("run edits across nodes delete per node and place text by bias", () =>
   assert.deepEqual(fixNodes(["ab ", " ;cd"], [edit]), ["ab ", ";cd"]);
 });
 
-Deno.test("run insertions at a node boundary follow their bias", () => {
+test("run insertions at a node boundary follow their bias", () => {
   const edit = { start: 1, end: 1, replacement: "!" };
   assert.deepEqual(fixNodes(["a", "b"], [edit]), ["a!", "b"]);
   assert.deepEqual(fixNodes(["a", "b"], [{ ...edit, bias: "right" }]), [
@@ -77,12 +78,15 @@ Deno.test("run insertions at a node boundary follow their bias", () => {
   assert.deepEqual(fixNodes(["a", "", "b"], [edit]), ["a!", "", "b"]);
   assert.deepEqual(fixNodes(["a"], [{ ...edit, start: 0, end: 0 }]), ["!a"]);
   assert.deepEqual(
-    fixNodes(["ab", { value: "", protected: true }], [{
-      start: 2,
-      end: 2,
-      replacement: "!",
-      bias: "right",
-    }]),
+    fixNodes(
+      ["ab", { value: "", protected: true }],
+      [{
+        start: 2,
+        end: 2,
+        replacement: "!",
+        bias: "right",
+      }],
+    ),
     ["ab!", ""],
   );
   assert.deepEqual(fixNodes(["a", "", "b"], [{ ...edit, bias: "right" }]), [
@@ -102,7 +106,7 @@ Deno.test("run insertions at a node boundary follow their bias", () => {
   ]);
 });
 
-Deno.test("run edits never touch protected nodes", () => {
+test("run edits never touch protected nodes", () => {
   const nodes = ["a", { value: "x", protected: true }, "b"];
   assert.deepEqual(fixNodes(nodes, [{ start: 1, end: 1, replacement: "!" }]), [
     "a!",
@@ -120,43 +124,61 @@ Deno.test("run edits never touch protected nodes", () => {
   );
 });
 
-Deno.test("run edits are rejected when overlapping or sharing a start", () => {
-  assertCode(() =>
-    fixNodes(["abcd"], [
-      { start: 0, end: 2, replacement: "" },
-      { start: 1, end: 3, replacement: "" },
-    ]), "OVERLAPPING_EDITS");
-  assertCode(() =>
-    fixNodes(["abcd"], [
-      { start: 1, end: 1, replacement: "x" },
-      { start: 1, end: 1, replacement: "y" },
-    ]), "OVERLAPPING_EDITS");
+test("run edits are rejected when overlapping or sharing a start", () => {
+  assertCode(
+    () =>
+      fixNodes(
+        ["abcd"],
+        [
+          { start: 0, end: 2, replacement: "" },
+          { start: 1, end: 3, replacement: "" },
+        ],
+      ),
+    "OVERLAPPING_EDITS",
+  );
+  assertCode(
+    () =>
+      fixNodes(
+        ["abcd"],
+        [
+          { start: 1, end: 1, replacement: "x" },
+          { start: 1, end: 1, replacement: "y" },
+        ],
+      ),
+    "OVERLAPPING_EDITS",
+  );
   assertCode(
     () => fixNodes(["abcd"], [{ start: 3, end: 5, replacement: "" }]),
     "INVALID_EDIT_RANGE",
   );
 });
 
-Deno.test("an insertion may share its start with a following edit", () => {
+test("an insertion may share its start with a following edit", () => {
   // Both in one node: merged into one change of that node.
   assert.deepEqual(
-    fixNodes(["abcd"], [
-      { start: 1, end: 2, replacement: "" },
-      { start: 1, end: 1, replacement: "x" },
-    ]),
+    fixNodes(
+      ["abcd"],
+      [
+        { start: 1, end: 2, replacement: "" },
+        { start: 1, end: 1, replacement: "x" },
+      ],
+    ),
     ["axcd"],
   );
   // At a boundary: the insertion stays left, the deletion applies right.
   assert.deepEqual(
-    fixNodes(["a:", " b"], [
-      { start: 2, end: 2, replacement: " " },
-      { start: 2, end: 3, replacement: "" },
-    ]),
+    fixNodes(
+      ["a:", " b"],
+      [
+        { start: 2, end: 2, replacement: " " },
+        { start: 2, end: 3, replacement: "" },
+      ],
+    ),
     ["a: ", "b"],
   );
 });
 
-Deno.test("proposed edits are validated in every mode and applied in fix mode", () => {
+test("proposed edits are validated in every mode and applied in fix mode", () => {
   const rule = runRule("x-test.edit", () => ({
     diagnostics: [{
       start: 0,
@@ -189,7 +211,7 @@ Deno.test("proposed edits are validated in every mode and applied in fix mode", 
   );
 });
 
-Deno.test("protected annotations protect later rules across nodes", () => {
+test("protected annotations protect later rules across nodes", () => {
   const classify = runRule(
     "x-test.classify",
     () => ({
@@ -214,7 +236,7 @@ Deno.test("protected annotations protect later rules across nodes", () => {
     ), "INVALID_ANNOTATION");
 });
 
-Deno.test("run diagnostics map to source coordinates by bias", () => {
+test("run diagnostics map to source coordinates by bias", () => {
   const rule = runRule("x-test.diagnose", () => ({
     diagnostics: [
       { start: 2, end: 2, message: "left" },
@@ -246,7 +268,7 @@ Deno.test("run diagnostics map to source coordinates by bias", () => {
     ), "INVALID_DIAGNOSTIC");
 });
 
-Deno.test("random run edits keep source changes consistent", () => {
+test("random run edits keep source changes consistent", () => {
   const random = seededRandom(20260926);
   for (let iteration = 0; iteration < 2000; iteration++) {
     const nodes = Array.from(
@@ -305,7 +327,7 @@ Deno.test("random run edits keep source changes consistent", () => {
   }
 });
 
-Deno.test("large edit and fragment counts stay within the call stack", () => {
+test("large edit and fragment counts stay within the call stack", () => {
   const count = 200_000;
   const text = "ab".repeat(count);
   const protect = runRule(
@@ -336,7 +358,7 @@ Deno.test("large edit and fragment counts stay within the call stack", () => {
   assert.equal(result.segments.length, 2 * count);
 });
 
-Deno.test("annotations move with the changes of a rule", () => {
+test("annotations move with the changes of a rule", () => {
   const annotation = (start: number, end: number): Annotation => ({
     kind: "x-test",
     start,

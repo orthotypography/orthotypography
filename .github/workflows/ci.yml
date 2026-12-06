@@ -1,4 +1,11 @@
 name: CI
+
+# The checks and tests on every pull request and push to main:
+# - `check` runs formatting, lint, types, the API documentation, and the
+#   coverage matrix under Node.js 24;
+# - `test` runs the suite under Node.js 22.18.0, the minimum that the
+#   repository declares, and under 24;
+# - the JSR and npm package checks run when the package may change.
 on:
   push:
     branches: [main]
@@ -25,7 +32,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             changed=true
-          elif git diff --quiet "$BASE_SHA" HEAD -- src/ deno.json scripts/ .github/workflows/ci.yml .github/workflows/publish.yml; then
+          elif git diff --quiet "$BASE_SHA" HEAD -- src/ package.json package-lock.json jsr.json tsconfig.json tsconfig.build.json scripts/ .github/workflows/ci.yml .github/workflows/publish.yml; then
             changed=false
           else
             status=$?
@@ -35,36 +42,52 @@ jobs:
             changed=true
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: denoland/setup-deno@v2
+      - uses: actions/setup-node@v6
         with:
-          deno-version: v2.x
-      - run: deno task check
-      - run: deno task test
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24"]
+    name: test (Node ${{ matrix.node }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
   jsr-package:
     needs: package-changes
     if: needs.package-changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: denoland/setup-deno@v2
+      - uses: actions/setup-node@v6
         with:
-          deno-version: v2.x
-      - run: deno task publish:check
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run jsr:check
   npm-package:
     needs: package-changes
     if: needs.package-changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
-          package-manager-cache: false
-      - run: deno task npm:check
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run npm:check

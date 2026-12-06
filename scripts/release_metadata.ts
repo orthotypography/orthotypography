@@ -1,4 +1,5 @@
-import denoConfig from "../deno.json" with { type: "json" };
+import { appendFile } from "node:fs/promises";
+import { readManifest } from "./manifest.ts";
 
 /**
  * Selects the npm distribution tag for a version.
@@ -22,22 +23,20 @@ export function npmDistTag(version: string): string {
 }
 
 if (import.meta.main) {
-  const tag = Deno.args[0];
-  const expectedTag = `v${denoConfig.version}`;
+  const tag = process.argv.slice(2)[0];
+  const manifest = readManifest();
+  const expectedTag = `v${manifest.version}`;
   if (tag !== expectedTag) {
     throw new Error(`Release tag ${tag} does not match ${expectedTag}.`);
   }
 
-  const outputPath = Deno.env.get("GITHUB_OUTPUT");
+  const outputPath = process.env.GITHUB_OUTPUT;
   if (outputPath === undefined) {
     throw new Error("GITHUB_OUTPUT is not available.");
   }
 
-  await Deno.writeTextFile(
+  await appendFile(
     outputPath,
-    `version=${denoConfig.version}\nnpm_tag=${
-      npmDistTag(denoConfig.version)
-    }\n`,
-    { append: true },
+    `version=${manifest.version}\nnpm_tag=${npmDistTag(manifest.version)}\n`,
   );
 }

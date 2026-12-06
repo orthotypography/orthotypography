@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -17,7 +18,7 @@ const rules = [
 ] as const;
 const options = { locale: "fr-FR", mode: "fix" } as const;
 
-Deno.test("glyph fix converts only certain final and structural initial ellipses", () => {
+test("glyph fix converts only certain final and structural initial ellipses", () => {
   covers("punctuation.ellipsis.glyph");
   for (
     const [input, expected] of [
@@ -39,7 +40,7 @@ Deno.test("glyph fix converts only certain final and structural initial ellipses
   }
 });
 
-Deno.test("glyph fix preserves ambiguous and excluded sequences", () => {
+test("glyph fix preserves ambiguous and excluded sequences", () => {
   covers("punctuation.ellipsis.glyph", [
     "ambiguous-function",
     "other-period-sequence",
@@ -74,7 +75,7 @@ Deno.test("glyph fix preserves ambiguous and excluded sequences", () => {
   }
 });
 
-Deno.test("glyph fix retains all segment identities and emits guarded UTF-16 changes", () => {
+test("glyph fix retains all segment identities and emits guarded UTF-16 changes", () => {
   const input = [
     { id: "lead", value: "🚀 hésite." },
     { id: "middle", value: "." },
@@ -127,11 +128,11 @@ Deno.test("glyph fix retains all segment identities and emits guarded UTF-16 cha
   );
 });
 
-Deno.test("glyph fix handles an initial ellipse split after two dots", () => {
-  const input = [{ id: "first", value: ".." }, {
-    id: "second",
-    value: ". Suite",
-  }];
+test("glyph fix handles an initial ellipse split after two dots", () => {
+  const input = [
+    { id: "first", value: ".." },
+    { id: "second", value: ". Suite" },
+  ];
   const result = runPipeline(input, rules, options);
   assert.equal(result.value, "… Suite");
   assert.deepEqual(
@@ -147,7 +148,7 @@ Deno.test("glyph fix handles an initial ellipse split after two dots", () => {
   assert.deepEqual(applyTextChanges(input, result.changes), result.segments);
 });
 
-Deno.test("glyph fix never crosses protected boundaries or changes protected text", () => {
+test("glyph fix never crosses protected boundaries or changes protected text", () => {
   covers("punctuation.ellipsis.glyph", ["protected-content"]);
   const input = [
     { id: "left", value: "Il hésite." },
@@ -161,7 +162,7 @@ Deno.test("glyph fix never crosses protected boundaries or changes protected tex
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("glyph rule defaults to lint and fix is idempotent", () => {
+test("glyph rule defaults to lint and fix is idempotent", () => {
   const input = "🚀 hésite...";
   const lint = runPipeline(input, rules, { locale: "fr-FR" });
   assert.equal(lint.value, input);
@@ -175,7 +176,7 @@ Deno.test("glyph rule defaults to lint and fix is idempotent", () => {
   assert.deepEqual(again.diagnostics, []);
 });
 
-Deno.test("glyph and etc. rules do not emit competing diagnostics", () => {
+test("glyph and etc. rules do not emit competing diagnostics", () => {
   const result = runPipeline("etc... Il hésite...", [
     NUMERIC_PROTECTION_RULE,
     ELLIPSIS_CLASSIFICATION_RULE,
@@ -189,7 +190,7 @@ Deno.test("glyph and etc. rules do not emit competing diagnostics", () => {
   ]);
 });
 
-Deno.test("glyph rule is not active in the executable preset", () => {
+test("glyph rule is not active in the executable preset", () => {
   const result = runPipeline(
     "Il hésite...",
     IMPRIMERIE_NATIONALE_RULES,
@@ -199,7 +200,7 @@ Deno.test("glyph rule is not active in the executable preset", () => {
   assert.ok(!result.appliedRuleIds.includes("punctuation.ellipsis.glyph"));
 });
 
-Deno.test("spaced ellipses stay unchanged and stable with the full composition", () => {
+test("spaced ellipses stay unchanged and stable with the full composition", () => {
   const rules = [...IMPRIMERIE_NATIONALE_RULES, ELLIPSIS_GLYPH_RULE];
   for (
     const input of [

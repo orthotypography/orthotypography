@@ -1,0 +1,58 @@
+{
+  "name": "@orthotypography/core",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "description": "Source-backed orthotypographic primitives and presets for JavaScript runtimes and browsers.",
+  "keywords": [
+    "typography",
+    "orthotypography",
+    "unicode",
+    "french",
+    "localization",
+    "text-processing",
+    "humanities"
+  ],
+  "homepage": "https://github.com/orthotypography/orthotypography#readme",
+  "bugs": {
+    "url": "https://github.com/orthotypography/orthotypography/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orthotypography/orthotypography.git"
+  },
+  "license": "MIT",
+  "author": "Antoine Boquet",
+  "type": "module",
+  "scripts": {
+    "check": "npm run check:format && npm run check:lint && npm run check:types && npm run check:docs && npm run matrix:check",
+    "check:format": "dprint check",
+    "check:lint": "oxlint --deny-warnings",
+    "check:types": "tsc -p tsconfig.json && tsc -p tsconfig.build.json --noEmit",
+    "check:docs": "node scripts/check_api_docs.ts",
+    "format": "dprint fmt",
+    "matrix": "node scripts/coverage_matrix.ts",
+    "matrix:check": "node scripts/coverage_matrix.ts --check",
+    "test": "node --test \"tests/**/*_test.ts\"",
+    "corpus:update": "node tests/support/corpus.ts",
+    "bench": "node scripts/benchmark.ts",
+    "jsr:check": "node scripts/jsr.ts publish --dry-run",
+    "npm:build": "node scripts/build_npm.ts",
+    "npm:check": "npm run npm:build && node scripts/npm_smoke.mjs && npm pack ./npm --dry-run",
+    "currency:update": "node scripts/update_iso4217.ts"
+  },
+  "devDependencies": {
+    "@dprint/json": "0.26.0",
+    "@dprint/typescript": "0.101.0",
+    "@types/node": "24.19.4",
+    "deno": "2.9.6",
+    "dprint": "0.65.0",
+    "dprint-plugin-yaml": "0.6.0",
+    "jsr": "0.14.3",
+    "oxlint": "1.96.0",
+    "typedoc": "0.28.20",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

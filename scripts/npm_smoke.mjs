@@ -11,7 +11,9 @@ function esmTarget(exportEntry) {
     if ("import" in exportEntry) return esmTarget(exportEntry.import);
     if ("default" in exportEntry) return esmTarget(exportEntry.default);
   }
-  throw new Error(`No ESM target in package export: ${JSON.stringify(exportEntry)}`);
+  throw new Error(
+    `No ESM target in package export: ${JSON.stringify(exportEntry)}`,
+  );
 }
 
 async function importPackageExport(subpath) {

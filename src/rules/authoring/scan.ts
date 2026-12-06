@@ -52,13 +52,15 @@ interface Proposal {
 
 /** Shared state of one rule call on one run. */
 export class RunScan {
+  readonly run: LogicalRun;
   readonly text: string;
   readonly stretches: RunStretches;
   readonly #proposals: Proposal[] = [];
   #tokenStarts?: Int32Array;
   #technicalStarts?: Int32Array;
 
-  constructor(readonly run: LogicalRun) {
+  constructor(run: LogicalRun) {
+    this.run = run;
     this.text = run.text;
     this.stretches = new RunStretches(run);
   }

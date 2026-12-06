@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -8,7 +9,7 @@ import {
 } from "../src/mod.ts";
 import { assertCode } from "./support/errors.ts";
 
-Deno.test("text changes reconstruct a string pipeline result", () => {
+test("text changes reconstruct a string pipeline result", () => {
   const source = "Bonjour , monde !";
   const result = runPipeline(
     source,
@@ -19,7 +20,7 @@ Deno.test("text changes reconstruct a string pipeline result", () => {
   assert.equal(applyTextChanges(source, result.changes), result.value);
 });
 
-Deno.test("text changes reconstruct multiple source segments", () => {
+test("text changes reconstruct multiple source segments", () => {
   const source = [
     { id: "plain", value: "Bonjour " },
     { id: "emphasis", value: ", monde " },
@@ -38,7 +39,7 @@ Deno.test("text changes reconstruct multiple source segments", () => {
   );
 });
 
-Deno.test("text changes reject stale, mismatched, and protected sources", () => {
+test("text changes reject stale, mismatched, and protected sources", () => {
   const change: TextChange = {
     id: "c0",
     segmentIndex: 0,
@@ -65,7 +66,7 @@ Deno.test("text changes reject stale, mismatched, and protected sources", () => 
     ), "INVALID_CHANGE");
 });
 
-Deno.test("text changes reject invalid ranges and overlaps", () => {
+test("text changes reject invalid ranges and overlaps", () => {
   const base = {
     id: "c0",
     segmentIndex: 0,
@@ -87,7 +88,7 @@ Deno.test("text changes reject invalid ranges and overlaps", () => {
     ]), "INVALID_CHANGE");
 });
 
-Deno.test("many changes in one segment apply in order", () => {
+test("many changes in one segment apply in order", () => {
   // Issue #80: changes are assembled in one pass, in any input order.
   const count = 20_000;
   const source = "abcdef".repeat(count);

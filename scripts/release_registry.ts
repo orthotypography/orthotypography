@@ -1,4 +1,5 @@
-import denoConfig from "../deno.json" with { type: "json" };
+import { appendFile } from "node:fs/promises";
+import { readManifest } from "./manifest.ts";
 import { npmDistTag } from "./release_metadata.ts";
 
 export interface RegistryPresence {
@@ -119,32 +120,32 @@ export async function fetchNpmDistTags(
 }
 
 async function writeOutputs(presence: RegistryPresence): Promise<void> {
-  const outputPath = Deno.env.get("GITHUB_OUTPUT");
+  const outputPath = process.env.GITHUB_OUTPUT;
   if (outputPath === undefined) {
     throw new Error("GITHUB_OUTPUT is not available.");
   }
-  await Deno.writeTextFile(
+  await appendFile(
     outputPath,
     `jsr_exists=${presence.jsr}\nnpm_exists=${presence.npm}\n`,
-    { append: true },
   );
 }
 
 async function requireBothRegistries(): Promise<void> {
-  const distTag = npmDistTag(denoConfig.version);
+  const manifest = readManifest();
+  const distTag = npmDistTag(manifest.version);
   const attempts = 30;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const presence = await fetchRegistryPresence(
-      denoConfig.name,
-      denoConfig.version,
+      manifest.name,
+      manifest.version,
     );
     const tagged = presence.npm
-      ? (await fetchNpmDistTags(denoConfig.name))[distTag]
+      ? (await fetchNpmDistTags(manifest.name))[distTag]
       : undefined;
-    if (presence.jsr && presence.npm && tagged === denoConfig.version) return;
+    if (presence.jsr && presence.npm && tagged === manifest.version) return;
     if (attempt === attempts) {
       throw new Error(
-        `Incomplete release ${denoConfig.version}: ` +
+        `Incomplete release ${manifest.version}: ` +
           `JSR=${presence.jsr}, npm=${presence.npm}, ` +
           `npm ${distTag}=${tagged ?? "unverified"}`,
       );
@@ -154,16 +155,17 @@ async function requireBothRegistries(): Promise<void> {
 }
 
 if (import.meta.main) {
-  if (Deno.args.includes("--require-all")) {
+  if (process.argv.slice(2).includes("--require-all")) {
     await requireBothRegistries();
   } else {
+    const manifest = readManifest();
     const presence = await fetchRegistryPresence(
-      denoConfig.name,
-      denoConfig.version,
+      manifest.name,
+      manifest.version,
     );
     await writeOutputs(presence);
     console.log(
-      `Release ${denoConfig.version}: JSR=${presence.jsr}, npm=${presence.npm}`,
+      `Release ${manifest.version}: JSR=${presence.jsr}, npm=${presence.npm}`,
     );
   }
 }

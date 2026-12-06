@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DIGIT_GROUPING_RULE,
@@ -9,7 +10,7 @@ import { covers } from "./support/coverage.ts";
 
 const groupingRules = [NUMERIC_PROTECTION_RULE, DIGIT_GROUPING_RULE] as const;
 
-Deno.test("digit grouping diagnoses classified quantities only", () => {
+test("digit grouping diagnoses classified quantities only", () => {
   covers("number.digits.grouping");
   const input = "1234 kg; 12 345 kg; 12345%; 12345 CAD; €12345; 12345,6789 km";
   const result = runPipeline(input, groupingRules, {
@@ -24,7 +25,7 @@ Deno.test("digit grouping diagnoses classified quantities only", () => {
   );
 });
 
-Deno.test("digit grouping accepts both non-breaking separators", () => {
+test("digit grouping accepts both non-breaking separators", () => {
   const input =
     "1\u202f234 kg; 12\u00a0345 %; 74\u202f835,140\u00a071 km; 999 CAD; 12,345 kg";
   const result = runPipeline(input, groupingRules, {
@@ -36,7 +37,7 @@ Deno.test("digit grouping accepts both non-breaking separators", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("digit grouping preserves numbering and technical contexts", () => {
+test("digit grouping preserves numbering and technical contexts", () => {
   covers("number.digits.grouping", [
     "years-and-dates",
     "ordinals-and-numbering",
@@ -70,7 +71,7 @@ Deno.test("digit grouping preserves numbering and technical contexts", () => {
   }
 });
 
-Deno.test("digit grouping does not cross protected segments", () => {
+test("digit grouping does not cross protected segments", () => {
   covers("number.digits.grouping", ["technical-or-protected-content"]);
   const input = [
     { id: "left", value: "12" },
@@ -87,7 +88,7 @@ Deno.test("digit grouping does not cross protected segments", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("digit grouping reports cross-segment UTF-16 locations", () => {
+test("digit grouping reports cross-segment UTF-16 locations", () => {
   const input = [
     { id: "left", value: "🚀 12" },
     { id: "digits", value: "345" },
@@ -126,7 +127,7 @@ Deno.test("digit grouping reports cross-segment UTF-16 locations", () => {
   );
 });
 
-Deno.test("digit grouping remains diagnostic in fix mode", () => {
+test("digit grouping remains diagnostic in fix mode", () => {
   const input = "12345 kg";
   const result = runPipeline(input, groupingRules, {
     locale: "fr-FR",
@@ -138,7 +139,7 @@ Deno.test("digit grouping remains diagnostic in fix mode", () => {
   assert.equal(result.diagnostics.length, 1);
 });
 
-Deno.test("digit grouping requires numeric classification", () => {
+test("digit grouping requires numeric classification", () => {
   assertCode(() =>
     runPipeline("12345 kg", [DIGIT_GROUPING_RULE], {
       locale: "fr-FR",

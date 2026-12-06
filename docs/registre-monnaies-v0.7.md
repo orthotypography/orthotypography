@@ -27,12 +27,12 @@ expose cette ambiguïté et ne la résout pas sans contexte supplémentaire.
 
 ## 3. Import reproductible
 
-La commande `deno task currency:update` télécharge la List One depuis l’URL
+La commande `npm run currency:update` télécharge la List One depuis l’URL
 officielle de SIX, valide chaque ligne et affiche un aperçu des ajouts, retraits
 et modifications. Elle n’écrit rien sans l’option explicite `--write` :
 
 ```sh
-deno task currency:update --write
+npm run currency:update -- --write
 ```
 
 Une source locale peut être contrôlée avec `--input chemin.xml`; la date de

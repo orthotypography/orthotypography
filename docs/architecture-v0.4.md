@@ -145,7 +145,7 @@ messages des règles livrées sont rendus depuis les gabarits anglais de
 
 ## Distribution
 
-Les mêmes sources TypeScript alimentent toutes les distributions JavaScript. Elles sont publiées directement sur JSR sous `@orthotypography/core` ; le paquet npm de même nom et de même version est généré par `@deno/dnt`, avec ESM et déclarations TypeScript. Comme dans `greek-conversion`, la publication de confiance est déclenchée par une release GitHub et reste désactivée tant que la variable `PUBLISH_ENABLED` n’est pas explicitement réglée à `true`.
+Les mêmes sources TypeScript alimentent toutes les distributions JavaScript. Elles sont publiées directement sur JSR sous `@orthotypography/core` ; le paquet npm de même nom et de même version est compilé par TypeScript (`npm run npm:build`), avec ESM et déclarations TypeScript. Le dépôt est développé sous Node.js depuis l’annonce, le 9 octobre 2026, de la fin du développement de Deno par son équipe ; Node.js n’est pas pour autant exigé des consommateurs. Comme dans `greek-conversion`, la publication de confiance est déclenchée par une release GitHub et reste désactivée tant que la variable `PUBLISH_ENABLED` n’est pas explicitement réglée à `true`.
 
 ## Prochain lot
 

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -26,7 +27,7 @@ const insert = testRule("x-test.insert", (run) => ({
     : [{ start: 2, end: 2, replacement: "XYZ" }],
 }));
 
-Deno.test("changes have result-unique IDs referenced by their proposals", () => {
+test("changes have result-unique IDs referenced by their proposals", () => {
   const result = runPipeline(
     "«Oui» et «Non»",
     [FRENCH_GUILLEMETS_SPACING_RULE],
@@ -63,7 +64,7 @@ Deno.test("changes have result-unique IDs referenced by their proposals", () => 
   );
 });
 
-Deno.test("edits refining earlier output join its group and change", () => {
+test("edits refining earlier output join its group and change", () => {
   const refine = testRule("x-test.refine", (run) => {
     const at = run.text.indexOf("Y");
     return {
@@ -87,7 +88,7 @@ Deno.test("edits refining earlier output join its group and change", () => {
   );
 });
 
-Deno.test("edits combined inside one changed piece keep their proposals", () => {
+test("edits combined inside one changed piece keep their proposals", () => {
   const replaceEach = (id: string, from: string, to: string) =>
     testRule(id, (run) => ({
       edits: [...run.text].flatMap((character, index) =>
@@ -116,7 +117,7 @@ Deno.test("edits combined inside one changed piece keep their proposals", () => 
   );
 });
 
-Deno.test("a proposal located on earlier output joins its group", () => {
+test("a proposal located on earlier output joins its group", () => {
   // The diagnostic designates the inserted text; the edit lies elsewhere.
   const follow = testRule("x-test.follow", (run) => {
     const at = run.text.indexOf("XYZ");
@@ -151,7 +152,7 @@ Deno.test("a proposal located on earlier output joins its group", () => {
   );
 });
 
-Deno.test("proposals away from earlier output keep separate groups", () => {
+test("proposals away from earlier output keep separate groups", () => {
   const far = testRule("x-test.far", (run) =>
     run.text.endsWith("!") ? {} : {
       edits: [{
@@ -168,7 +169,7 @@ Deno.test("proposals away from earlier output keep separate groups", () => {
   ]);
 });
 
-Deno.test("cancelling proposals form one group without changes", () => {
+test("cancelling proposals form one group without changes", () => {
   // The first rule inserts a sign that the second removes: both proposals
   // touch the same text, and the text they leave is the source text, so the
   // group has no change.
@@ -198,7 +199,7 @@ Deno.test("cancelling proposals form one group without changes", () => {
   }
 });
 
-Deno.test("only applied proposals belong to groups", () => {
+test("only applied proposals belong to groups", () => {
   const lint = runPipeline("«Oui»", [FRENCH_GUILLEMETS_SPACING_RULE], {
     locale: "fr-FR",
     mode: "lint",

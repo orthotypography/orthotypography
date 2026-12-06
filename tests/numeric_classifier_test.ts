@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   classifyNumericConstructs,
@@ -15,7 +16,7 @@ function only(input: string, expectedKind: NumericConstructKind) {
   return matches[0];
 }
 
-Deno.test("numeric classifier protects syntactic numeric contexts", () => {
+test("numeric classifier protects syntactic numeric contexts", () => {
   const vectors: readonly [string, NumericConstructKind][] = [
     ["Rendez-vous à 12:30", "time"],
     ["Sauvegarde à 23:45:10", "time"],
@@ -36,7 +37,7 @@ Deno.test("numeric classifier protects syntactic numeric contexts", () => {
   }
 });
 
-Deno.test("numeric classifier identifies transformable candidates", () => {
+test("numeric classifier identifies transformable candidates", () => {
   const vectors: readonly [string, NumericConstructKind][] = [
     ["25%", "percentage"],
     ["25,5 %", "percentage"],
@@ -64,7 +65,7 @@ Deno.test("numeric classifier identifies transformable candidates", () => {
   }
 });
 
-Deno.test("numeric classifier preserves documented negative vectors", () => {
+test("numeric classifier preserves documented negative vectors", () => {
   for (
     const input of [
       "20°",
@@ -90,7 +91,7 @@ Deno.test("numeric classifier preserves documented negative vectors", () => {
   }
 });
 
-Deno.test("numeric classifier returns sorted non-overlapping ranges", () => {
+test("numeric classifier returns sorted non-overlapping ranges", () => {
   const input = "À 12:30, 25% de 12 kg coûtent 25 CAD.";
   const matches = classifyNumericConstructs(input);
 
@@ -103,7 +104,7 @@ Deno.test("numeric classifier returns sorted non-overlapping ranges", () => {
   }
 });
 
-Deno.test("numeric protection remains stable across later transformations", () => {
+test("numeric protection remains stable across later transformations", () => {
   const result = runPipeline(
     "Version 1.2.3 . Bonjour , rendez-vous à 12:30 .",
     [NUMERIC_PROTECTION_RULE, ...SAFE_PUNCTUATION_RULES],
@@ -122,7 +123,7 @@ Deno.test("numeric protection remains stable across later transformations", () =
   );
 });
 
-Deno.test("numeric classifier attaches a currency symbol to the amount it follows", () => {
+test("numeric classifier attaches a currency symbol to the amount it follows", () => {
   const values = (input: string) =>
     classifyNumericConstructs(input).map(({ kind, value }) => [kind, value]);
   assert.deepEqual(values("25 € 30 €"), [
@@ -136,7 +137,7 @@ Deno.test("numeric classifier attaches a currency symbol to the amount it follow
   assert.deepEqual(values("12$ 30"), [["currency", "12$"]]);
 });
 
-Deno.test("numeric classifier groups decimal parts by threes only", () => {
+test("numeric classifier groups decimal parts by threes only", () => {
   const values = (input: string) =>
     classifyNumericConstructs(input).map(({ kind, value }) => [kind, value]);
   assert.deepEqual(values("3,141 592 65"), [["decimal", "3,141 592 65"]]);
@@ -148,7 +149,7 @@ Deno.test("numeric classifier groups decimal parts by threes only", () => {
   assert.deepEqual(values("0,5 12"), [["decimal", "0,5"]]);
 });
 
-Deno.test("numeric classifier keeps prose colons and trailing punctuation outside paths", () => {
+test("numeric classifier keeps prose colons and trailing punctuation outside paths", () => {
   for (const input of ["Question: oui", "Note : a", "Réponse A: oui"]) {
     assert.deepEqual(classifyNumericConstructs(input), [], input);
   }

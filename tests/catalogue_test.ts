@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   PRESETS,
@@ -7,11 +8,11 @@ import {
 } from "../src/catalogue/mod.ts";
 import type { PresetRuleSelection } from "../src/model.ts";
 
-Deno.test("the documentary catalogue is internally consistent", () => {
+test("the documentary catalogue is internally consistent", () => {
   assert.deepEqual(validateCatalogue(SOURCES, RULES, PRESETS), []);
 });
 
-Deno.test("catalogue rule IDs use lowercase dotted kebab-case segments", () => {
+test("catalogue rule IDs use lowercase dotted kebab-case segments", () => {
   const pattern = /^[a-z]+(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
   assert.deepEqual(
     RULES.map(({ id }) => id).filter((id) => !pattern.test(id)),
@@ -19,7 +20,7 @@ Deno.test("catalogue rule IDs use lowercase dotted kebab-case segments", () => {
   );
 });
 
-Deno.test("digit grouping is catalogued as lint but remains outside presets", () => {
+test("digit grouping is catalogued as lint but remains outside presets", () => {
   const rule = RULES.find(({ id }) => id === "number.digits.grouping");
   assert.ok(rule);
   assert.equal(rule.defaultMode, "lint");
@@ -32,7 +33,7 @@ Deno.test("digit grouping is catalogued as lint but remains outside presets", ()
   );
 });
 
-Deno.test("the Imprimerie nationale preset catalogues atomic post-punctuation spacing", () => {
+test("the Imprimerie nationale preset catalogues atomic post-punctuation spacing", () => {
   const ruleIds = [
     "punctuation.period.space-after",
     "punctuation.colon.space-after",
@@ -77,7 +78,7 @@ Deno.test("the Imprimerie nationale preset catalogues atomic post-punctuation sp
   }
 });
 
-Deno.test("ellipsis glyph and spacing functions are catalogued but not selected", () => {
+test("ellipsis glyph and spacing functions are catalogued but not selected", () => {
   const expected = new Map([
     ["punctuation.ellipsis.glyph", "lint"],
     ["punctuation.ellipsis.final.no-space-before", "fix"],
@@ -98,7 +99,7 @@ Deno.test("ellipsis glyph and spacing functions are catalogued but not selected"
   }
 });
 
-Deno.test("catalogue exceptions declare a valid origin", () => {
+test("catalogue exceptions declare a valid origin", () => {
   // Source exceptions are kept apart from the safeguards of the project
   // (docs/conception-ecriture-regles-v0.1.md, §6).
   const [rule] = RULES;

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   catalogue,
@@ -52,7 +53,7 @@ const cleanupRule = testRule("x-test.cleanup", (run) => {
   return run.mode === "fix" ? { edits } : {};
 }, { phase: "cleanup" });
 
-Deno.test("the pipeline preserves protected segments", () => {
+test("the pipeline preserves protected segments", () => {
   const result = runPipeline(
     [
       { value: "Bonjour  monde" },
@@ -75,7 +76,7 @@ Deno.test("the pipeline preserves protected segments", () => {
   }]);
 });
 
-Deno.test("changes compose rule provenance in source coordinates", () => {
+test("changes compose rule provenance in source coordinates", () => {
   const first = testRule(
     "x-test.expand",
     (run) =>
@@ -111,7 +112,7 @@ Deno.test("changes compose rule provenance in source coordinates", () => {
   assert.equal(applyChanges("a", result.changes), result.value);
 });
 
-Deno.test("lint mode reports diagnostics without changes", () => {
+test("lint mode reports diagnostics without changes", () => {
   const result = runPipeline("a  b", [cleanupRule], {
     locale: "fr-FR",
     mode: "lint",
@@ -120,7 +121,7 @@ Deno.test("lint mode reports diagnostics without changes", () => {
   assert.deepEqual(result.changes, []);
 });
 
-Deno.test("one rule may edit text across a node boundary", () => {
+test("one rule may edit text across a node boundary", () => {
   const rule = testRule(
     "x-test.cross-node",
     () => ({ edits: [{ start: 1, end: 3, replacement: "" }] }),
@@ -142,7 +143,7 @@ Deno.test("one rule may edit text across a node boundary", () => {
   );
 });
 
-Deno.test("rules cannot edit protected text", () => {
+test("rules cannot edit protected text", () => {
   const rule = testRule(
     "x-test.protected",
     () => ({ edits: [{ start: 0, end: 1, replacement: "x" }] }),
@@ -155,14 +156,14 @@ Deno.test("rules cannot edit protected text", () => {
     ), "PROTECTED_TEXT_EDIT");
 });
 
-Deno.test("compiled pipelines reject duplicate rule IDs", () => {
+test("compiled pipelines reject duplicate rule IDs", () => {
   assertCode(
     () => compilePipeline([cleanupRule, cleanupRule]),
     "DUPLICATE_RULE",
   );
 });
 
-Deno.test("rule IDs are catalogue IDs or use the x- prefix", () => {
+test("rule IDs are catalogue IDs or use the x- prefix", () => {
   assertCode(
     () => compilePipeline([testRule("custom.rule", () => ({}))]),
     "UNKNOWN_RULE_ID",
@@ -176,7 +177,7 @@ Deno.test("rule IDs are catalogue IDs or use the x- prefix", () => {
   assert.doesNotThrow(() => compilePipeline([cleanupRule]));
 });
 
-Deno.test("built-in rules take their metadata from the catalogue", () => {
+test("built-in rules take their metadata from the catalogue", () => {
   const rules = [
     ...IMPRIMERIE_NATIONALE_RULES,
     ELLIPSIS_GLYPH_RULE,
@@ -194,7 +195,7 @@ Deno.test("built-in rules take their metadata from the catalogue", () => {
   }
 });
 
-Deno.test("pipelines honor a rule's default mode", () => {
+test("pipelines honor a rule's default mode", () => {
   const lintByDefault = testRule(
     "x-test.default-lint",
     (run) =>
@@ -223,7 +224,7 @@ Deno.test("pipelines honor a rule's default mode", () => {
   );
 });
 
-Deno.test("pipelines reject invalid annotation ranges", () => {
+test("pipelines reject invalid annotation ranges", () => {
   const invalid = testRule(
     "x-test.invalid-annotation",
     (run) => ({
@@ -243,7 +244,7 @@ Deno.test("pipelines reject invalid annotation ranges", () => {
   );
 });
 
-Deno.test("pipelines reject simultaneous transformation and protection", () => {
+test("pipelines reject simultaneous transformation and protection", () => {
   const ambiguous = testRule(
     "x-test.ambiguous-protection",
     () => ({
@@ -259,7 +260,7 @@ Deno.test("pipelines reject simultaneous transformation and protection", () => {
   );
 });
 
-Deno.test("only classify rules may annotate", () => {
+test("only classify rules may annotate", () => {
   const rule = testRule(
     "x-test.late-annotation",
     () => ({ annotations: [{ kind: "x-test", start: 0, end: 1 }] }),
@@ -270,7 +271,7 @@ Deno.test("only classify rules may annotate", () => {
   );
 });
 
-Deno.test("source segment IDs must be unique and non-empty", () => {
+test("source segment IDs must be unique and non-empty", () => {
   assertCode(() =>
     runPipeline(
       [{ id: "node", value: "a" }, { id: "node", value: "b" }],
@@ -283,7 +284,7 @@ Deno.test("source segment IDs must be unique and non-empty", () => {
   );
 });
 
-Deno.test("lint mode reports proposals without applying them", () => {
+test("lint mode reports proposals without applying them", () => {
   const upper = testRule(
     "x-test.upper",
     (run) => ({
@@ -334,7 +335,7 @@ function locations(
     }));
 }
 
-Deno.test("diagnostics on fixed text are widened to the source of the fix", () => {
+test("diagnostics on fixed text are widened to the source of the fix", () => {
   const insert = testRule("x-test.insert", (run) => ({
     edits: run.text.includes("XYZ")
       ? []
@@ -362,7 +363,7 @@ Deno.test("diagnostics on fixed text are widened to the source of the fix", () =
   );
 });
 
-Deno.test("diagnostics next to replaced or removed text keep exact positions", () => {
+test("diagnostics next to replaced or removed text keep exact positions", () => {
   const replace = testRule("x-test.replace", (run) => {
     const at = run.text.indexOf("bc");
     return {
@@ -389,7 +390,7 @@ Deno.test("diagnostics next to replaced or removed text keep exact positions", (
   );
 });
 
-Deno.test("diagnostics name the input segment when protection splits it", () => {
+test("diagnostics name the input segment when protection splits it", () => {
   const protect = testRule(
     "x-test.protect",
     (run) => {

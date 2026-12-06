@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DIAGNOSTIC_MESSAGES,
@@ -12,7 +13,7 @@ import { testRule } from "./support/rules.ts";
 import { assertCode } from "./support/errors.ts";
 import { covers } from "./support/coverage.ts";
 
-Deno.test("core errors carry a code, a category, and details", () => {
+test("core errors carry a code, a category, and details", () => {
   try {
     runPipeline("texte", IMPRIMERIE_NATIONALE_RULES, { locale: "en-US" });
     assert.fail("expected an error");
@@ -32,7 +33,7 @@ Deno.test("core errors carry a code, a category, and details", () => {
   );
 });
 
-Deno.test("rule contract errors name the faulty rule", () => {
+test("rule contract errors name the faulty rule", () => {
   const broken = testRule("x-test.broken", () => ({
     edits: [{ start: 0, end: 99, replacement: "" }],
   }));
@@ -47,7 +48,7 @@ Deno.test("rule contract errors name the faulty rule", () => {
   }
 });
 
-Deno.test("built-in diagnostics carry message IDs and arguments", () => {
+test("built-in diagnostics carry message IDs and arguments", () => {
   const input = "Prix : 25€ ; « oui »,non ?, merci…";
   const result = runPipeline(input, IMPRIMERIE_NATIONALE_RULES, {
     locale: "fr-FR",
@@ -71,7 +72,7 @@ Deno.test("built-in diagnostics carry message IDs and arguments", () => {
   assert.deepEqual(semicolon?.messageArgs, { mark: ";", space: "U+202F" });
 });
 
-Deno.test("high-punctuation messages tell missing, wrong, and extra spaces apart", () => {
+test("high-punctuation messages tell missing, wrong, and extra spaces apart", () => {
   // Issue #79: one message per kind of spacing fault, before and after.
   covers("punctuation.colon.nbsp-before");
   covers("punctuation.question.nnbsp-before");
@@ -117,7 +118,7 @@ Deno.test("high-punctuation messages tell missing, wrong, and extra spaces apart
   );
 });
 
-Deno.test("external rules may give message IDs or fall back to their ID", () => {
+test("external rules may give message IDs or fall back to their ID", () => {
   const plain = testRule("x-test.plain", () => ({
     diagnostics: [{ start: 0, end: 1, message: "Plain" }],
   }));
@@ -153,7 +154,7 @@ Deno.test("external rules may give message IDs or fall back to their ID", () => 
   );
 });
 
-Deno.test("message templates render their parameters", () => {
+test("message templates render their parameters", () => {
   assert.equal(
     formatDiagnosticMessage("spacing.missing-after", {
       mark: "?",

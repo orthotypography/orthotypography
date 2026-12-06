@@ -193,7 +193,7 @@ const leadingEuro = new RegExp(
  * Characters after which a leading euro sign may move behind the amount: the
  * amount then takes the sign's place without touching the preceding text.
  */
-const leadingEuroBoundary = /[\s(\[«“‘]/u;
+const leadingEuroBoundary = /[\s([«“‘]/u;
 
 /** Diagnoses French euro-symbol placement, or fixes it when requested. */
 export const EURO_SPACING_RULE: RuntimeRule = spacingRule(

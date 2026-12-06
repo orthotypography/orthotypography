@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Move development from Deno to Node.js, whose team announced on
+  9 October 2026 that it will end its development of the Deno runtime after
+  one more year of maintenance releases. Node.js 24, or 22.18 at least, runs
+  the TypeScript sources, tests, and scripts directly; tests run on
+  `node:test`, types are checked by TypeScript, formatting is done by dprint
+  with Deno's style, and linting by oxlint with the rules of `deno lint`'s
+  recommended set. `package.json` and `jsr.json` replace `deno.json`, and the
+  scripts are run with `npm run`. The library is unchanged, still has no
+  dependencies, and is still published on JSR and npm.
+- Build the npm package with the TypeScript compiler instead of dnt. Its
+  exports, declarations, JavaScript, and files are the same, without dnt's
+  `Object.hasOwn` polyfill module, which every Node.js version of the
+  package's `engines` range provides; its `package.json` declares
+  `"type": "module"`.
+- `applyTextChanges` names its parameter type `Omit<TextChange, "id">` instead
+  of an unexported alias of it, so that its documentation resolves; the type
+  is unchanged.
+
 - Declare the origin of catalogue exceptions (#82;
   `docs/conception-ecriture-regles-v0.1.md`). **Breaking for code that builds
   or reads `RuleDefinition`:** `RuleException` gains a required

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -14,7 +15,7 @@ import { assertCode } from "./support/errors.ts";
 import type { TextSegment } from "../src/model.ts";
 import { covers } from "./support/coverage.ts";
 
-Deno.test("suspension points after etc. are removed", () => {
+test("suspension points after etc. are removed", () => {
   covers("punctuation.ellipsis.after-etc.forbidden");
   const result = runPipeline(
     "Liste, etc... Suite; etc.... Fin; etc.… Terminé.",
@@ -26,7 +27,7 @@ Deno.test("suspension points after etc. are removed", () => {
   assert.equal(result.diagnostics.length, 3);
 });
 
-Deno.test("the etc. rule preserves non-target and technical text", () => {
+test("the etc. rule preserves non-target and technical text", () => {
   covers("punctuation.ellipsis.after-etc.forbidden", [
     "non-standalone-token",
     "technical-syntax",
@@ -41,7 +42,7 @@ Deno.test("the etc. rule preserves non-target and technical text", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("the etc. rule crosses unprotected text-node boundaries", () => {
+test("the etc. rule crosses unprotected text-node boundaries", () => {
   const result = runTextNodePipeline(
     [
       { id: "word-start", value: "Liste, et" },
@@ -72,7 +73,7 @@ Deno.test("the etc. rule crosses unprotected text-node boundaries", () => {
   );
 });
 
-Deno.test("the etc. rule does not cross protected segments", () => {
+test("the etc. rule does not cross protected segments", () => {
   covers("punctuation.ellipsis.after-etc.forbidden", ["protected-content"]);
   const result = runPipeline(
     [
@@ -88,7 +89,7 @@ Deno.test("the etc. rule does not cross protected segments", () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-Deno.test("the etc. rule supports lint mode with source coordinates", () => {
+test("the etc. rule supports lint mode with source coordinates", () => {
   const input = "Liste, etc.… Suite.";
   const result = runPipeline(input, [ETC_ELLIPSIS_RULE], {
     locale: "fr-FR",
@@ -102,7 +103,7 @@ Deno.test("the etc. rule supports lint mode with source coordinates", () => {
   assert.equal(result.diagnostics[0].end, 11);
 });
 
-Deno.test("the etc. rule reports changes in original UTF-16 coordinates", () => {
+test("the etc. rule reports changes in original UTF-16 coordinates", () => {
   const result = runPipeline("🚀 etc.…", [ETC_ELLIPSIS_RULE], {
     locale: "fr-FR",
   });
@@ -118,7 +119,7 @@ Deno.test("the etc. rule reports changes in original UTF-16 coordinates", () => 
   }]);
 });
 
-Deno.test("the Imprimerie nationale preset applies the etc. rule idempotently", () => {
+test("the Imprimerie nationale preset applies the etc. rule idempotently", () => {
   const first = runPipeline(
     "Liste, etc... Suite.",
     IMPRIMERIE_NATIONALE_RULES,
@@ -135,7 +136,7 @@ Deno.test("the Imprimerie nationale preset applies the etc. rule idempotently", 
   assert.deepEqual(second.diagnostics, []);
 });
 
-Deno.test("the etc. rule is scoped to metropolitan French", () => {
+test("the etc. rule is scoped to metropolitan French", () => {
   assertCode(() =>
     runPipeline("Liste, etc... Suite.", [ETC_ELLIPSIS_RULE], {
       locale: "fr-CA",
@@ -161,7 +162,7 @@ function fixEllipsisNodes(values: readonly (string | TextSegment)[]): string[] {
   return result.nodes.map(({ value }) => value);
 }
 
-Deno.test("ellipsis edits stay in the nodes that hold their characters", () => {
+test("ellipsis edits stay in the nodes that hold their characters", () => {
   assert.deepEqual(fixEllipsisNodes(["Voir etc.", ".."]), ["Voir etc.", ""]);
   assert.deepEqual(fixEllipsisNodes(["Oui..", "."]), ["Oui…", ""]);
   assert.deepEqual(fixEllipsisNodes(["Oui", "...", " fin"]), [
@@ -175,7 +176,7 @@ Deno.test("ellipsis edits stay in the nodes that hold their characters", () => {
   );
 });
 
-Deno.test("empty protected nodes do not affect the ellipsis rules", () => {
+test("empty protected nodes do not affect the ellipsis rules", () => {
   const empty = { value: "", protected: true };
   assert.deepEqual(fixEllipsisNodes([empty, "…Oui"]), ["", "… Oui"]);
   assert.deepEqual(fixEllipsisNodes(["etc.", empty, "..."]), ["etc.", "", ""]);

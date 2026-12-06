@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   IMPRIMERIE_NATIONALE_RULES,
@@ -34,7 +35,7 @@ const afterRules = new Set([
   "punctuation.exclamation.space-after",
 ]);
 
-Deno.test("high punctuation keeps the space set by a closing sign", () => {
+test("high punctuation keeps the space set by a closing sign", () => {
   covers("punctuation.colon.space-after", ["closing-sign"]);
   covers("punctuation.semicolon.space-after", ["closing-sign"]);
   covers("punctuation.question.space-after", ["closing-sign"]);
@@ -63,7 +64,7 @@ Deno.test("high punctuation keeps the space set by a closing sign", () => {
   }
 });
 
-Deno.test("a closing sign in another node is recognized", () => {
+test("a closing sign in another node is recognized", () => {
   const guillemet = runTextNodePipeline(
     [
       { id: "quote", value: "« Partez !" },
@@ -93,7 +94,7 @@ Deno.test("a closing sign in another node is recognized", () => {
   assert.equal(parenthesis.value, `(Oui${nnbsp}?)`);
 });
 
-Deno.test("the space after high punctuation still applies before text", () => {
+test("the space after high punctuation still applies before text", () => {
   for (
     const [input, expected] of [
       ["Oui ?non", `Oui${nnbsp}? non`],
@@ -113,7 +114,7 @@ Deno.test("the space after high punctuation still applies before text", () => {
 // or a period either, which are « toujours collés au mot précédent ». The
 // source does not describe a mark followed by suspension points: that spacing
 // is reported, not corrected.
-Deno.test("high punctuation leaves no space before a comma or a period", () => {
+test("high punctuation leaves no space before a comma or a period", () => {
   covers("punctuation.colon.space-after", ["comma-or-period"]);
   covers("punctuation.semicolon.space-after", ["comma-or-period"]);
   covers("punctuation.question.space-after", ["comma-or-period"]);
@@ -157,7 +158,7 @@ Deno.test("high punctuation leaves no space before a comma or a period", () => {
   );
 });
 
-Deno.test("suspension points after high punctuation are reported, not fixed", () => {
+test("suspension points after high punctuation are reported, not fixed", () => {
   covers("punctuation.colon.space-after", ["suspension-points"]);
   covers("punctuation.semicolon.space-after", ["suspension-points"]);
   covers("punctuation.question.space-after", ["suspension-points"]);

@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { RuntimeRule } from "../src/model.ts";
 import { testRule } from "./support/rules.ts";
@@ -24,7 +25,7 @@ function unexpectedViolations(
 }
 
 for (const composition of COMPOSITIONS) {
-  Deno.test(`pipeline invariants hold for ${composition.name}`, () => {
+  test(`pipeline invariants hold for ${composition.name}`, () => {
     const random = seededRandom(SEED);
     const violations: string[] = [];
     for (let index = 0; index < INPUTS_PER_COMPOSITION; index++) {
@@ -39,7 +40,7 @@ for (const composition of COMPOSITIONS) {
   });
 }
 
-Deno.test("known invariant violations still reproduce until fixed", () => {
+test("known invariant violations still reproduce until fixed", () => {
   for (const known of KNOWN_VIOLATIONS) {
     for (const name of known.compositions) {
       const composition = COMPOSITIONS.find((candidate) =>
@@ -63,7 +64,7 @@ function brokenRule(
   return testRule(id, apply);
 }
 
-Deno.test("the harness detects a rule that is not idempotent", () => {
+test("the harness detects a rule that is not idempotent", () => {
   const rule = brokenRule("x-test.append", (run) => {
     const end = run.text.length;
     if (run.mode !== "fix") {
@@ -75,7 +76,7 @@ Deno.test("the harness detects a rule that is not idempotent", () => {
   assert.ok(violations.some((violation) => /not idempotent/.test(violation)));
 });
 
-Deno.test("the harness detects a nondeterministic rule", () => {
+test("the harness detects a nondeterministic rule", () => {
   let calls = 0;
   const rule = brokenRule("x-test.counter", () => ({
     diagnostics: [{ start: 0, end: 0, message: `call ${++calls}` }],
@@ -86,7 +87,7 @@ Deno.test("the harness detects a nondeterministic rule", () => {
   );
 });
 
-Deno.test("the harness detects a fix without a lint diagnostic", () => {
+test("the harness detects a fix without a lint diagnostic", () => {
   const rule = brokenRule(
     "x-test.silent",
     (run) =>

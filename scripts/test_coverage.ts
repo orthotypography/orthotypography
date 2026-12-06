@@ -2,6 +2,7 @@
  * Reads the `covers(ruleId, [exceptionIds])` declarations of the test sources.
  * Shared by `scripts/coverage_matrix.ts` and `tests/coverage_test.ts`.
  */
+import { readdir, readFile } from "node:fs/promises";
 
 /** One `covers` call: the test file, the rule, and the exceptions. */
 export interface CoverageDeclaration {
@@ -35,15 +36,15 @@ export async function readCoverage(
   const declarations: CoverageDeclaration[] = [];
   const directory = new URL("tests/", root);
   const names: string[] = [];
-  for await (const entry of Deno.readDir(directory)) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
     // The coverage test holds sample declarations for the parser.
     if (
-      entry.isFile && entry.name.endsWith("_test.ts") &&
+      entry.isFile() && entry.name.endsWith("_test.ts") &&
       entry.name !== "coverage_test.ts"
     ) names.push(entry.name);
   }
   for (const name of names.sort()) {
-    const source = await Deno.readTextFile(new URL(name, directory));
+    const source = await readFile(new URL(name, directory), "utf8");
     declarations.push(...parseCoverage(name, source));
   }
   return declarations;

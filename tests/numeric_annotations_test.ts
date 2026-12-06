@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyTextChanges,
@@ -26,7 +27,7 @@ function fixNodes(values: readonly (string | TextSegment)[]): string[] {
   }).nodes.map(({ value }) => value);
 }
 
-Deno.test("numeric contexts split across text nodes are protected", () => {
+test("numeric contexts split across text nodes are protected", () => {
   // Before the logical run, each node was classified alone: `10` and `:30`
   // were not a time, and colon spacing turned them into `10 : 30`.
   assert.deepEqual(fixNodes(["Rendez-vous à 10", ":30 demain"]), [
@@ -36,7 +37,7 @@ Deno.test("numeric contexts split across text nodes are protected", () => {
   assert.deepEqual(fixNodes(["Ratio 3 ", ": 4"]), ["Ratio 3 ", ": 4"]);
 });
 
-Deno.test("protected nodes still separate numeric contexts", () => {
+test("protected nodes still separate numeric contexts", () => {
   assert.deepEqual(fixNodes(["10", { value: "x", protected: true }, ":30"]), [
     "10",
     "x",
@@ -59,7 +60,7 @@ function observer(seen: Annotation[][]) {
   );
 }
 
-Deno.test("numeric annotations carry kind and disposition", () => {
+test("numeric annotations carry kind and disposition", () => {
   covers("classify.numeric-constructs");
   const seen: Annotation[][] = [];
   runTextNodePipeline(
@@ -91,7 +92,7 @@ Deno.test("numeric annotations carry kind and disposition", () => {
   );
 });
 
-Deno.test("numeric annotations follow earlier edits", () => {
+test("numeric annotations follow earlier edits", () => {
   const seen: Annotation[][] = [];
   const result = runTextNodePipeline(
     [{ id: "a", value: "Oui , à 10" }, { id: "b", value: ":30 , 25 %" }],
@@ -125,7 +126,7 @@ function numericNodes(values: readonly string[], mode: "fix" | "lint") {
 const valuesOf = (values: readonly string[]) =>
   numericNodes(values, "fix").nodes.map(({ value }) => value);
 
-Deno.test("split numeric constructs keep the space in the symbol's node", () => {
+test("split numeric constructs keep the space in the symbol's node", () => {
   assert.deepEqual(valuesOf(["de 3,5", "% en un an"]), [
     "de 3,5",
     " % en un an",
@@ -141,7 +142,7 @@ Deno.test("split numeric constructs keep the space in the symbol's node", () => 
   ]);
 });
 
-Deno.test("a split leading euro sign moves into the amount's node", () => {
+test("a split leading euro sign moves into the amount's node", () => {
   assert.deepEqual(valuesOf(["prix ", "€", " 10"]), [
     "prix ",
     "",
@@ -149,7 +150,7 @@ Deno.test("a split leading euro sign moves into the amount's node", () => {
   ]);
 });
 
-Deno.test("split numeric diagnostics report every part", () => {
+test("split numeric diagnostics report every part", () => {
   const { diagnostics } = numericNodes(["12", "3", "4 €"], "lint");
   assert.deepEqual(
     diagnostics.map((
@@ -181,7 +182,7 @@ Deno.test("split numeric diagnostics report every part", () => {
   );
 });
 
-Deno.test("numeric rules give the same text for split and joined input", () => {
+test("numeric rules give the same text for split and joined input", () => {
   for (
     const values of [
       ["Il mesure 4,5", " m et coûte ", "€", "12 000."],

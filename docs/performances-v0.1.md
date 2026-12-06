@@ -6,6 +6,12 @@ code du cœur identique à `0.1.0-alpha.3` **Commande :** `deno task bench --ful
 **Environnement :** Deno 2.9.6, conteneur Linux x86-64 partagé ; les valeurs
 absolues varient selon la machine, seules les tendances comptent.
 
+Toutes les mesures de ce document ont été prises sous Deno. Depuis le passage du
+dépôt à Node.js, la commande est `npm run bench` (`npm run bench -- --scaling`
+pour la croissance) : comparer une mesure sous Node.js à ces valeurs absolues
+n’a pas de sens, seuls les facteurs de croissance restent comparables. Une
+nouvelle référence sous Node.js reste à établir.
+
 Le texte répète le corpus de `tests/fixtures/corpus/` jusqu’à la taille visée et
 passe par `IMPRIMERIE_NATIONALE_RULES`, soit en un seul segment, soit en nœuds
 d’environ 120 caractères. Chaque valeur est la médiane d’au plus trois
