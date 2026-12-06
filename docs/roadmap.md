@@ -151,8 +151,8 @@ modèle de `greek-conversion` (`1.0.0-rc.7`). Le paquet publié n’en dépend p
 Plan retenu le 6 décembre 2026, sur le modèle de `greek-conversion` (dossier
 `bench/` et `tests/scaling_test.ts`), une PR par étape :
 
-1. **Croissance vérifiée par la CI** — implémenté, à valider en revue (branche
-   `test/scaling`). `tests/performance/scaling_test.ts`, exécuté par `npm test`
+1. **Croissance vérifiée par la CI** — implémenté, à valider en revue
+   ([PR nº 93](https://github.com/orthotypography/orthotypography/pull/93)). `tests/performance/scaling_test.ts`, exécuté par `npm test`
    après les autres tests et seul, mesure chaque cas de `npm run bench --
    --scaling` sur deux entrées dans un rapport 16, en temps processeur, et
    échoue au-delà d’un rapport 64 (linéaire : 16 ; quadratique : 256), après
